@@ -1186,7 +1186,7 @@ a.btn { text-decoration: none; display: inline-block; text-align: center; }
   }
 
   /* ---------- availability calendar ---------- */
-  var avail = {}, calMonth = null, selDay = '', selSlots = {}, calBusy = false, reqOpen = false, notifOpen = false;
+  var avail = {}, calMonth = null, selDay = '', selSlots = {}, calBusy = false, reqOpen = false, notifOpen = false, ownerManage = false;
   var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
   var H0 = 6, H1 = 22; /* first slot 6 AM, last slot 10 PM to 11 PM */
   var GROUPS = [['Morning', 6, 11], ['Afternoon', 12, 16], ['Evening', 17, 20], ['Night', 21, 22]];
@@ -1633,7 +1633,16 @@ a.btn { text-decoration: none; display: inline-block; text-align: center; }
     });
     if (availFor !== r.id) { avail = {}; selDay = ''; loadAvail(r.id); }
     var mineProfile = isMine(r);
-    art.appendChild(renderCalendar(r, isOwner && !mineProfile, mineProfile));
+    var manage = isOwner && !mineProfile && ownerManage;
+    if (isOwner && !mineProfile) {
+      var tg = el('div', 'card-actions');
+      var tb = el('button', 'btn ghost small', manage ? 'Back to client view' : "Manage this sitter's hours (owner)");
+      tb.type = 'button';
+      tb.addEventListener('click', function () { ownerManage = !ownerManage; selSlots = {}; reqOpen = false; render(); });
+      tg.appendChild(tb);
+      art.appendChild(tg);
+    }
+    art.appendChild(renderCalendar(r, manage, mineProfile));
     if (mineProfile) {
       var mg = el('div', 'card-actions');
       var ml = el('a', 'btn', 'Manage my profile');
