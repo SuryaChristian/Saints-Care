@@ -50,6 +50,13 @@ input{width:100%;font:16px var(--fb);padding:12px;border:1px solid var(--line);b
   <!-- log in / sign up -->
   <!-- step 1: who are you? -->
   <p class="sub" id="boot">Loading…</p>
+  <div id="whoBox" hidden>
+    <h1>You're already signed in</h1>
+    <p class="sub">Signed in as <strong id="whoEmail"></strong>.</p>
+    <button class="btn gold" type="button" id="whoGo">Continue as this account</button>
+    <div style="height:10px"></div>
+    <button class="btn" type="button" id="whoOut">Sign out and use a different account</button>
+  </div>
   <div id="roleBox" hidden>
     <h1>Welcome to Saints Care</h1>
     <p class="sub">First, tell us how you will use the site.</p>
@@ -139,7 +146,7 @@ input{width:100%;font:16px var(--fb);padding:12px;border:1px solid var(--line);b
   $('#roleSitter').onclick = function () { chosen('sitter'); };
   $('#roleClient').onclick = function () { chosen('client'); };
   $('#roleChange').onclick = function (e) { e.preventDefault(); pickRole(''); };
-  var signedUser = null;
+  var signedUser = null, arrivedFromGoogle = false;
   function showChooser() { $('#boot').hidden = true; pickRole(''); }
 
   var ok = CFG.url && CFG.anonKey && CFG.url.indexOf('YOUR-PROJECT') === -1 && window.supabase;
@@ -148,7 +155,7 @@ input{width:100%;font:16px var(--fb);padding:12px;border:1px solid var(--line);b
 
   // Already signed in? Go straight to your profile. Came from a reset email? Show the new-password form.
   sb.auth.onAuthStateChange(function (ev) {
-    if (ev === 'PASSWORD_RECOVERY') { $('#boot').hidden = true; $('#roleBox').hidden = true; $('#authBox').hidden = true; $('#resetBox').hidden = false; }
+    if (ev === 'PASSWORD_RECOVERY') { $('#boot').hidden = true; $('#whoBox').hidden = true; $('#roleBox').hidden = true; $('#authBox').hidden = true; $('#resetBox').hidden = false; }
   });
   /* back from Google (or already signed in): save the role once, then go to the right page */
   function finish(user) {
@@ -162,12 +169,20 @@ input{width:100%;font:16px var(--fb);padding:12px;border:1px solid var(--line);b
   sb.auth.getSession().then(function (r) {
     if (r.data && r.data.session && $('#resetBox').hidden) {
       var u = r.data.session.user;
-      setTimeout(function () { if ($('#resetBox').hidden) finish(u); }, 250);
+      var justNow = !!load('sc_role') || /[?&]code=|access_token=/.test(location.search + location.hash);
+      if (justNow) { setTimeout(function () { if ($('#resetBox').hidden) finish(u); }, 250); return; }
+      setTimeout(function () {
+        if (!$('#resetBox').hidden) return;
+        $('#boot').hidden = true; $('#whoBox').hidden = false;
+        $('#whoEmail').textContent = u.email || 'your account';
+        $('#whoGo').onclick = function () { finish(u); };
+        $('#whoOut').onclick = function () { store('sc_role', null); sb.auth.signOut().then(function () { location.replace('login.html' + (location.hash || '#login')); }); };
+      }, 150);
     } else if (!(r.data && r.data.session)) showChooser();
   });
 
   $('#google').onclick = function () {
-    store('sc_role', role); sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: here() } })
+    store('sc_role', role); sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: here(), queryParams: { prompt: 'select_account' } } })
       .then(function (r) { if (r.error) say($('#msg'), r.error.message, 'bad'); });
   };
 
