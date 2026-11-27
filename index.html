@@ -703,7 +703,7 @@ a.btn { text-decoration: none; display: inline-block; text-align: center; }
 (function () {
   var $ = function (s) { return document.querySelector(s); };
   var db = null, uid = null, isOwner = false, userEmail = '', userRole = '', sb = null;
-  var rows = [], schools = [], requests = [], sitLoaded = false, schLoaded = false;
+  var rows = [], schools = [], requests = [], sitLoaded = false, schLoaded = false, pubStats = null;
   var activeSchool = 'all', activeArea = 'all', query = '', onlyDrives = false;
   var editingId = null, editingPhoto = '', pendingPhoto = null, clearedPhoto = false;
   var confirmId = null, confirmSchool = null, confirmTimer = null, loadTimer = null;
@@ -916,14 +916,15 @@ a.btn { text-decoration: none; display: inline-block; text-align: center; }
     var keys = Object.keys(counts).sort(function (a, b) { return counts[b] - counts[a] || a.localeCompare(b); });
 
     $('#heroCount').textContent = !db
-      ? 'Log in to see the sitters.'
+      ? (pubStats ? plural(pubStats.sitters, 'sitter', 'sitters') + ' listed' + (schLoaded ? ' across ' + plural(schools.length, 'school', 'schools') : '') + '. Log in to see their profiles.' : 'Loading sitters...')
       : (sitLoaded
         ? plural(n, 'sitter', 'sitters') + ' listed' + (schLoaded ? ' across ' + plural(schools.length, 'school', 'schools') : '') + '. Every profile shows areas, ages and rates.'
         : 'Loading sitters...');
-    $('#tDrive').textContent = sitLoaded ? drive : '-';
-    $('#tCpr').textContent = sitLoaded ? cpr : '-';
-    $('#tCamp').textContent = sitLoaded ? camp : '-';
-    $('#tAreas').textContent = sitLoaded ? keys.length : '-';
+    var ps = !db && pubStats;
+    $('#tDrive').textContent = ps ? ps.drive : sitLoaded ? drive : '-';
+    $('#tCpr').textContent = ps ? ps.cpr : sitLoaded ? cpr : '-';
+    $('#tCamp').textContent = ps ? ps.camp : sitLoaded ? camp : '-';
+    $('#tAreas').textContent = ps ? ps.areas : sitLoaded ? keys.length : '-';
 
     var sel = $('#findSchool'), keep = sel.value;
     sel.textContent = '';
@@ -939,7 +940,8 @@ a.btn { text-decoration: none; display: inline-block; text-align: center; }
 
     var mg = $('#meetGrid'), ms = $('#meetStatus');
     mg.textContent = '';
-    if (!db || !sitLoaded) { ms.hidden = false; ms.textContent = db ? 'Loading sitters...' : 'Log in to see the sitters.'; }
+    if (!db) { ms.hidden = false; ms.textContent = !pubStats ? 'Loading sitters...' : pubStats.sitters ? 'Log in to meet our sitters.' : 'No sitters are listed yet.'; }
+    else if (!sitLoaded) { ms.hidden = false; ms.textContent = 'Loading sitters...'; }
     else if (!n) { ms.hidden = false; ms.textContent = 'No sitters are listed yet.'; }
     else {
       ms.hidden = true;
@@ -2099,6 +2101,7 @@ a.btn { text-decoration: none; display: inline-block; text-align: center; }
           .sort(function (a, b) { return a.order - b.order || a.name.localeCompare(b.name); });
         schLoaded = true; render();
       }, function () { schLoaded = true; render(); });
+      sb.rpc('public_stats').then(function (r) { if (r && r.data) { pubStats = r.data; render(); } });
       render(); return null;
     }
     uid = session.user.id;
