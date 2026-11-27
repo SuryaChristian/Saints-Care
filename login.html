@@ -62,7 +62,7 @@ input{width:100%;font:16px var(--fb);padding:12px;border:1px solid var(--line);b
     <p class="sub">First, tell us how you will use the site.</p>
     <button type="button" class="role" id="roleSitter"><strong>I'm a sitter</strong><span>Manage my profile, my hours and booking requests</span></button>
     <button type="button" class="role" id="roleClient"><strong>I'm a client</strong><span>Find a sitter and request a booking</span></button>
-    <p class="links"><a href="index.html">Back to Saints Care</a></p>
+    <p class="links"><a href="#login" id="toLogin">Already have an account? Log in</a> &middot; <a href="index.html">Back to Saints Care</a></p>
   </div>
 
   <div id="authBox" hidden>
@@ -113,11 +113,17 @@ input{width:100%;font:16px var(--fb);padding:12px;border:1px solid var(--line);b
   function store(k, v) { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} }
   function load(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }
   function homeFor(r) { return r === 'client' ? 'index.html#sitters' : 'index.html#me'; }
-  function pickRole(r) {
-    role = r; store('sc_role', r);
-    $('#roleBox').hidden = !!r; $('#authBox').hidden = !r;
-    $('#roleName').textContent = r === 'sitter' ? "I'm a sitter" : r === 'client' ? "I'm a client" : '';
+  var ready = false, signedUser = null;
+  /* Only SIGN UP asks sitter or client. Log in goes straight to the form. */
+  function layout() {
+    if (!ready) return;
+    $('#boot').hidden = true;
+    var need = (!!signedUser && !role) || (!signedUser && mode === 'up' && !role);
+    $('#roleBox').hidden = !need; $('#authBox').hidden = need;
+    $('#roleName').textContent = role === 'sitter' ? "I'm a sitter" : role === 'client' ? "I'm a client" : '';
+    document.querySelector('.rolepill').hidden = !(mode === 'up' && role);
   }
+  function pickRole(r) { role = r; if (r) store('sc_role', r); layout(); }
   function here() { return location.origin + location.pathname; }
   function say(el, text, kind) { el.hidden = !text; el.textContent = text || ''; el.className = 'msg' + (kind ? ' ' + kind : ''); }
 
@@ -133,6 +139,7 @@ input{width:100%;font:16px var(--fb);padding:12px;border:1px solid var(--line);b
     $('#forgot').hidden = up;
     say($('#msg'), '');
     if (location.hash !== (up ? '#signup' : '#login')) history.replaceState(null, '', up ? '#signup' : '#login');
+    layout();
   }
   $('#tabIn').onclick = function () { setMode('in'); };
   $('#tabUp').onclick = function () { setMode('up'); };
@@ -145,12 +152,12 @@ input{width:100%;font:16px var(--fb);padding:12px;border:1px solid var(--line);b
   }
   $('#roleSitter').onclick = function () { chosen('sitter'); };
   $('#roleClient').onclick = function () { chosen('client'); };
-  $('#roleChange').onclick = function (e) { e.preventDefault(); pickRole(''); };
-  var signedUser = null, arrivedFromGoogle = false;
-  function showChooser() { $('#boot').hidden = true; pickRole(''); }
+  $('#toLogin').onclick = function (e) { e.preventDefault(); setMode('in'); };
+  $('#roleChange').onclick = function (e) { e.preventDefault(); role = ''; layout(); };
+  function showChooser() { ready = true; layout(); }
 
   var ok = CFG.url && CFG.anonKey && CFG.url.indexOf('YOUR-PROJECT') === -1 && window.supabase;
-  if (!ok) { showChooser(); pickRole('sitter'); say($('#msg'), 'Login is not set up yet. Open config.js and add your Supabase URL and key.', 'bad'); return; }
+  if (!ok) { setMode('in'); showChooser(); say($('#msg'), 'Login is not set up yet. Open config.js and add your Supabase URL and key.', 'bad'); return; }
   sb = window.supabase.createClient(CFG.url, CFG.anonKey, { auth: { flowType: 'pkce' } });
 
   // Already signed in? Go straight to your profile. Came from a reset email? Show the new-password form.
@@ -161,7 +168,7 @@ input{width:100%;font:16px var(--fb);padding:12px;border:1px solid var(--line);b
   function finish(user) {
     var have = user && user.user_metadata && user.user_metadata.role;
     var want = have || load('sc_role');
-    if (!want) { signedUser = user || {}; $('#boot').hidden = true; $('#roleBox').querySelector('h1').textContent = 'One more step'; return pickRole(''); }
+    if (!want) { signedUser = user || {}; role = ''; $('#roleBox').querySelector('h1').textContent = 'One more step'; ready = true; return layout(); }
     var go = function () { store('sc_role', null); location.replace(homeFor(want)); };
     if (have) return go();
     sb.auth.updateUser({ data: { role: want } }).then(go, go);
@@ -182,7 +189,7 @@ input{width:100%;font:16px var(--fb);padding:12px;border:1px solid var(--line);b
   });
 
   $('#google').onclick = function () {
-    store('sc_role', role); sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: here(), queryParams: { prompt: 'select_account' } } })
+    store('sc_role', mode === 'up' ? role : null); sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: here(), queryParams: { prompt: 'select_account' } } })
       .then(function (r) { if (r.error) say($('#msg'), r.error.message, 'bad'); });
   };
 
@@ -196,7 +203,7 @@ input{width:100%;font:16px var(--fb);padding:12px;border:1px solid var(--line);b
     p.then(function (r) {
       if (r.error) return say($('#msg'), r.error.message, 'bad');
       if (up && !r.data.session) return say($('#msg'), 'Check your email for a link to confirm your account, then log in.', 'good');
-      store('sc_role', role);
+      store('sc_role', mode === 'up' ? role : null);
       finish(r.data && r.data.user);
     }).catch(function () { say($('#msg'), 'That did not work. Try again.', 'bad'); })
       .then(function () { btn.disabled = false; });
