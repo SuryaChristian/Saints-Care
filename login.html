@@ -34,6 +34,13 @@ input{width:100%;font:16px var(--fb);padding:12px;border:1px solid var(--line);b
 .links{margin:16px 0 0;font-size:14px;text-align:center;color:var(--muted)}
 .links a{color:var(--accent);font-weight:700}
 [hidden]{display:none!important}
+.role{display:grid;gap:4px;width:100%;text-align:left;margin:0 0 12px;padding:16px 18px;border:2px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);font:16px var(--fb);cursor:pointer}
+.role strong{font:800 18px var(--fd)}
+.role span{color:var(--muted);font-size:14px}
+.role:hover,.role:focus-visible{border-color:var(--accent);outline:none}
+.rolepill{margin:0 0 14px;font-size:14px;color:var(--muted)}
+.rolepill span{display:inline-block;background:var(--tint);color:var(--ink);font-weight:700;border-radius:20px;padding:3px 12px;margin-right:8px}
+.rolepill a{color:var(--accent);font-weight:700}
 </style>
 </head>
 <body>
@@ -41,7 +48,17 @@ input{width:100%;font:16px var(--fb);padding:12px;border:1px solid var(--line);b
 <main>
 <div class="card">
   <!-- log in / sign up -->
-  <div id="authBox">
+  <!-- step 1: who are you? -->
+  <div id="roleBox">
+    <h1>Welcome to Saints Care</h1>
+    <p class="sub">First, tell us how you will use the site.</p>
+    <button type="button" class="role" id="roleSitter"><strong>I'm a sitter</strong><span>Manage my profile, my hours and booking requests</span></button>
+    <button type="button" class="role" id="roleClient"><strong>I'm a client</strong><span>Find a sitter and request a booking</span></button>
+    <p class="links"><a href="index.html">Back to Saints Care</a></p>
+  </div>
+
+  <div id="authBox" hidden>
+    <p class="rolepill"><span id="roleName"></span> <a href="#" id="roleChange">Change</a></p>
     <h1 id="title">Welcome back</h1>
     <p class="sub" id="sub">Log in to see sitters, book hours and manage your profile.</p>
     <div class="tabs" role="tablist">
@@ -84,8 +101,15 @@ input{width:100%;font:16px var(--fb);padding:12px;border:1px solid var(--line);b
 (function () {
   var $ = function (s) { return document.querySelector(s); };
   var CFG = window.SAINTS_CONFIG || {};
-  var mode = 'in', sb = null;
-  var HOME = 'index.html#me';
+  var mode = 'in', sb = null, role = '';
+  function store(k, v) { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} }
+  function load(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }
+  function homeFor(r) { return r === 'client' ? 'index.html#sitters' : 'index.html#me'; }
+  function pickRole(r) {
+    role = r; store('sc_role', r);
+    $('#roleBox').hidden = !!r; $('#authBox').hidden = !r;
+    $('#roleName').textContent = r === 'sitter' ? "I'm a sitter" : r === 'client' ? "I'm a client" : '';
+  }
   function here() { return location.origin + location.pathname; }
   function say(el, text, kind) { el.hidden = !text; el.textContent = text || ''; el.className = 'msg' + (kind ? ' ' + kind : ''); }
 
@@ -105,6 +129,10 @@ input{width:100%;font:16px var(--fb);padding:12px;border:1px solid var(--line);b
   $('#tabIn').onclick = function () { setMode('in'); };
   $('#tabUp').onclick = function () { setMode('up'); };
   setMode(location.hash === '#signup' ? 'up' : 'in');
+  $('#roleSitter').onclick = function () { pickRole('sitter'); };
+  $('#roleClient').onclick = function () { pickRole('client'); };
+  $('#roleChange').onclick = function (e) { e.preventDefault(); pickRole(''); };
+  pickRole(''); /* always ask first */
 
   var ok = CFG.url && CFG.anonKey && CFG.url.indexOf('YOUR-PROJECT') === -1 && window.supabase;
   if (!ok) { say($('#msg'), 'Login is not set up yet. Open config.js and add your Supabase URL and key.', 'bad'); return; }
@@ -114,14 +142,23 @@ input{width:100%;font:16px var(--fb);padding:12px;border:1px solid var(--line);b
   sb.auth.onAuthStateChange(function (ev) {
     if (ev === 'PASSWORD_RECOVERY') { $('#authBox').hidden = true; $('#resetBox').hidden = false; }
   });
+  /* back from Google (or already signed in): save the role once, then go to the right page */
+  function finish(user) {
+    var have = user && user.user_metadata && user.user_metadata.role;
+    var want = have || load('sc_role') || 'sitter';
+    var go = function () { store('sc_role', null); location.replace(homeFor(want)); };
+    if (have) return go();
+    sb.auth.updateUser({ data: { role: want } }).then(go, go);
+  }
   sb.auth.getSession().then(function (r) {
     if (r.data && r.data.session && $('#resetBox').hidden) {
-      setTimeout(function () { if ($('#resetBox').hidden) location.replace(HOME); }, 400);
+      var u = r.data.session.user;
+      setTimeout(function () { if ($('#resetBox').hidden) finish(u); }, 400);
     }
   });
 
   $('#google').onclick = function () {
-    sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: here() } })
+    store('sc_role', role); sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: here() } })
       .then(function (r) { if (r.error) say($('#msg'), r.error.message, 'bad'); });
   };
 
@@ -130,12 +167,13 @@ input{width:100%;font:16px var(--fb);padding:12px;border:1px solid var(--line);b
     var email = $('#email').value.trim(), pass = $('#pass').value, up = mode === 'up';
     if (!email || pass.length < 6) return say($('#msg'), 'Enter your email and a password of at least 6 characters.', 'bad');
     var btn = $('#submit'); btn.disabled = true; say($('#msg'), '');
-    var p = up ? sb.auth.signUp({ email: email, password: pass, options: { emailRedirectTo: here() } })
+    var p = up ? sb.auth.signUp({ email: email, password: pass, options: { emailRedirectTo: here(), data: { role: role } } })
                : sb.auth.signInWithPassword({ email: email, password: pass });
     p.then(function (r) {
       if (r.error) return say($('#msg'), r.error.message, 'bad');
       if (up && !r.data.session) return say($('#msg'), 'Check your email for a link to confirm your account, then log in.', 'good');
-      location.replace(HOME);
+      store('sc_role', role);
+      finish(r.data && r.data.user);
     }).catch(function () { say($('#msg'), 'That did not work. Try again.', 'bad'); })
       .then(function () { btn.disabled = false; });
   });
@@ -149,6 +187,8 @@ input{width:100%;font:16px var(--fb);padding:12px;border:1px solid var(--line);b
     });
   };
 
+  var sbUser = null;
+  sb.auth.getUser().then(function (r) { sbUser = r.data && r.data.user; });
   $('#resetForm').addEventListener('submit', function (e) {
     e.preventDefault();
     var pw = $('#newPass').value;
@@ -156,7 +196,7 @@ input{width:100%;font:16px var(--fb);padding:12px;border:1px solid var(--line);b
     sb.auth.updateUser({ password: pw }).then(function (r) {
       if (r.error) return say($('#resetMsg'), r.error.message, 'bad');
       say($('#resetMsg'), 'Password saved. Taking you to your profile…', 'good');
-      setTimeout(function () { location.replace(HOME); }, 900);
+      setTimeout(function () { finish((sbUser || {})); }, 900);
     });
   });
 })();

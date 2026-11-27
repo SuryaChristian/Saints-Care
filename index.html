@@ -702,7 +702,7 @@ a.btn { text-decoration: none; display: inline-block; text-align: center; }
 <script>
 (function () {
   var $ = function (s) { return document.querySelector(s); };
-  var db = null, uid = null, isOwner = false, userEmail = '', sb = null;
+  var db = null, uid = null, isOwner = false, userEmail = '', userRole = '', sb = null;
   var rows = [], schools = [], requests = [], sitLoaded = false, schLoaded = false;
   var activeSchool = 'all', activeArea = 'all', query = '', onlyDrives = false;
   var editingId = null, editingPhoto = '', pendingPhoto = null, clearedPhoto = false;
@@ -1162,7 +1162,7 @@ a.btn { text-decoration: none; display: inline-block; text-align: center; }
     rows.forEach(function (r) { if (!mineRow && isMine(r)) mineRow = r; });
     $('#logInBtn').hidden = signed;
     $('#signUpBtn').hidden = signed;
-    $('#myBtn').hidden = !signed;
+    $('#myBtn').hidden = !signed || (userRole === 'client' && !mineRow && !isOwner);
     $('#logOutBtn').hidden = !signed;
     var href = '#sitter-' + (mineRow ? mineRow.id : 'none');
     $('#myBtn').href = href;
@@ -2088,6 +2088,7 @@ a.btn { text-decoration: none; display: inline-block; text-align: center; }
     var session = res.data && res.data.session;
     if (!session) { render(); return null; }
     uid = session.user.id;
+    userRole = (session.user.user_metadata && session.user.user_metadata.role) || '';
     userEmail = session.user.email || '';
     db = makeDb(sb);
     return sb.from('admins').select('user_id').eq('user_id', uid).then(function (r) { isOwner = !!(r.data && r.data.length); });
