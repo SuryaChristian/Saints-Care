@@ -49,7 +49,8 @@ input{width:100%;font:16px var(--fb);padding:12px;border:1px solid var(--line);b
 <div class="card">
   <!-- log in / sign up -->
   <!-- step 1: who are you? -->
-  <div id="roleBox">
+  <p class="sub" id="boot">Loading…</p>
+  <div id="roleBox" hidden>
     <h1>Welcome to Saints Care</h1>
     <p class="sub">First, tell us how you will use the site.</p>
     <button type="button" class="role" id="roleSitter"><strong>I'm a sitter</strong><span>Manage my profile, my hours and booking requests</span></button>
@@ -129,23 +130,31 @@ input{width:100%;font:16px var(--fb);padding:12px;border:1px solid var(--line);b
   $('#tabIn').onclick = function () { setMode('in'); };
   $('#tabUp').onclick = function () { setMode('up'); };
   setMode(location.hash === '#signup' ? 'up' : 'in');
-  $('#roleSitter').onclick = function () { pickRole('sitter'); };
-  $('#roleClient').onclick = function () { pickRole('client'); };
+  function chosen(r) {
+    if (!signedUser) return pickRole(r);
+    /* already signed in but no role saved yet: save it now and go */
+    store('sc_role', r);
+    sb.auth.updateUser({ data: { role: r } }).then(function () { store('sc_role', null); location.replace(homeFor(r)); }, function () { location.replace(homeFor(r)); });
+  }
+  $('#roleSitter').onclick = function () { chosen('sitter'); };
+  $('#roleClient').onclick = function () { chosen('client'); };
   $('#roleChange').onclick = function (e) { e.preventDefault(); pickRole(''); };
-  pickRole(''); /* always ask first */
+  var signedUser = null;
+  function showChooser() { $('#boot').hidden = true; pickRole(''); }
 
   var ok = CFG.url && CFG.anonKey && CFG.url.indexOf('YOUR-PROJECT') === -1 && window.supabase;
-  if (!ok) { say($('#msg'), 'Login is not set up yet. Open config.js and add your Supabase URL and key.', 'bad'); return; }
+  if (!ok) { showChooser(); pickRole('sitter'); say($('#msg'), 'Login is not set up yet. Open config.js and add your Supabase URL and key.', 'bad'); return; }
   sb = window.supabase.createClient(CFG.url, CFG.anonKey, { auth: { flowType: 'pkce' } });
 
   // Already signed in? Go straight to your profile. Came from a reset email? Show the new-password form.
   sb.auth.onAuthStateChange(function (ev) {
-    if (ev === 'PASSWORD_RECOVERY') { $('#authBox').hidden = true; $('#resetBox').hidden = false; }
+    if (ev === 'PASSWORD_RECOVERY') { $('#boot').hidden = true; $('#roleBox').hidden = true; $('#authBox').hidden = true; $('#resetBox').hidden = false; }
   });
   /* back from Google (or already signed in): save the role once, then go to the right page */
   function finish(user) {
     var have = user && user.user_metadata && user.user_metadata.role;
-    var want = have || load('sc_role') || 'sitter';
+    var want = have || load('sc_role');
+    if (!want) { signedUser = user || {}; $('#boot').hidden = true; $('#roleBox').querySelector('h1').textContent = 'One more step'; return pickRole(''); }
     var go = function () { store('sc_role', null); location.replace(homeFor(want)); };
     if (have) return go();
     sb.auth.updateUser({ data: { role: want } }).then(go, go);
@@ -153,8 +162,8 @@ input{width:100%;font:16px var(--fb);padding:12px;border:1px solid var(--line);b
   sb.auth.getSession().then(function (r) {
     if (r.data && r.data.session && $('#resetBox').hidden) {
       var u = r.data.session.user;
-      setTimeout(function () { if ($('#resetBox').hidden) finish(u); }, 400);
-    }
+      setTimeout(function () { if ($('#resetBox').hidden) finish(u); }, 250);
+    } else if (!(r.data && r.data.session)) showChooser();
   });
 
   $('#google').onclick = function () {
