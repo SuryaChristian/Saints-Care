@@ -1211,7 +1211,7 @@ a.btn { text-decoration: none; display: inline-block; text-align: center; }
     var m = {};
     availRows.forEach(function (x) {
       var day = String(x.day).slice(0, 10);
-      (m[day] = m[day] || {})[x.hour] = { status: x.status, by: x.booked_by, name: x.client_name || '', contact: x.client_contact || '', note: x.note || '' };
+      (m[day] = m[day] || {})[x.hour] = { status: x.status, by: x.booked_by, name: x.client_name || '', contact: x.client_contact || '', note: x.note || '', address: x.client_address || '', phone: x.client_phone || '', email: x.client_email || '', kids: x.client_kids || '' };
     });
     return m;
   }
@@ -1371,14 +1371,17 @@ a.btn { text-decoration: none; display: inline-block; text-align: center; }
     if (acts.childNodes.length) panel.appendChild(acts);
     if (!canManage && !past && !readonly && reqOpen && chosen.length && nOpen === chosen.length) {
       var f = el('form', 'req-form'); f.noValidate = true;
-      function fld(id, label, type, ph) {
+      function fld(id, label, type, ph, area) {
         var d = el('div', 'field'), l = el('label', '', label); l.setAttribute('for', id);
-        var i = el('input'); i.id = id; i.type = type; i.placeholder = ph || ''; i.maxLength = 120;
+        var i = area ? el('textarea') : el('input'); i.id = id; if (area) i.rows = 3; else i.type = type; i.placeholder = ph || ''; i.maxLength = area ? 400 : 120;
         d.appendChild(l); d.appendChild(i); f.appendChild(d); return i;
       }
       var inName = fld('rqName', 'Your name', 'text', 'Parent or guardian name');
-      var inContact = fld('rqContact', 'Phone or email', 'text', 'How the sitter can reach you');
-      var inNote = fld('rqNote', 'Note (optional)', 'text', 'Number of kids, ages, address area');
+      var inAddr = fld('rqAddress', 'Address', 'text', 'Street, city and any gate or door details');
+      var inPhone = fld('rqPhone', 'Phone number', 'tel', 'Best number for the sitter to reach you');
+      var inEmail = fld('rqEmail', 'Email (optional)', 'email', 'name@example.com');
+      var inKids = fld('rqKids', 'Children (names and ages)', 'text', 'For example: Maya, 6 and Eli, 3', true);
+      var inNote = fld('rqNote', 'Anything else the sitter should know (optional)', 'text', 'Allergies, bedtime, house rules, emergency contact, pets', true);
       var fe = el('p', 'error', ''); fe.hidden = true;
       var go = el('button', 'btn gold small', 'Send request for ' + plural(chosen.length, 'hour', 'hours')); go.type = 'submit';
       var x = el('button', 'btn ghost small', 'Never mind'); x.type = 'button';
@@ -1387,10 +1390,11 @@ a.btn { text-decoration: none; display: inline-block; text-align: center; }
       f.appendChild(fe); f.appendChild(row2);
       f.addEventListener('submit', function (e) {
         e.preventDefault();
-        var nm = clean(inName.value), ct = clean(inContact.value);
-        if (!nm || !ct) { fe.hidden = false; fe.textContent = 'Add your name and a phone or email so the sitter can reply.'; return; }
+        var nm = clean(inName.value), ad = clean(inAddr.value), ph = clean(inPhone.value), em = clean(inEmail.value), kd = clean(inKids.value);
+        if (!nm || !ad || !ph || !kd) { fe.hidden = false; fe.textContent = 'Add your name, address, phone number, and your children\'s names and ages so the sitter can prepare.'; return; }
+        if (em && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) { fe.hidden = false; fe.textContent = 'That email address does not look right.'; return; }
         reqOpen = false;
-        availWrite(setSlots(sid, day, chosen, 'requested', { client_name: nm.slice(0, 60), client_contact: ct.slice(0, 120), note: clean(inNote.value).slice(0, 300) }));
+        availWrite(setSlots(sid, day, chosen, 'requested', { client_name: nm.slice(0, 60), client_contact: (ph + (em ? ' / ' + em : '')).slice(0, 120), client_address: ad.slice(0, 160), client_phone: ph.slice(0, 30), client_email: em.slice(0, 80), client_kids: kd.slice(0, 300), note: clean(inNote.value).slice(0, 400) }));
       });
       panel.appendChild(f);
     }
@@ -1407,11 +1411,11 @@ a.btn { text-decoration: none; display: inline-block; text-align: center; }
       var by = {};
       Object.keys(m[day]).map(Number).sort(function (a, b) { return a - b; }).forEach(function (h) {
         var a = m[day][h]; if (a.status === 'unavailable' || (a.status === 'booked' && a.by === uid)) return;
-        var key = a.status + '|' + a.by + '|' + a.name + '|' + a.contact + '|' + a.note;
+        var key = a.status + '|' + a.by + '|' + a.name + '|' + a.contact + '|' + a.note + '|' + a.address + '|' + a.phone + '|' + a.email + '|' + a.kids;
         var list = by[key] = by[key] || [];
         var last = list[list.length - 1];
         if (last && last.hours[last.hours.length - 1] === h - 1) last.hours.push(h);
-        else list.push({ day: day, hours: [h], status: a.status, name: a.name, contact: a.contact, note: a.note });
+        else list.push({ day: day, hours: [h], status: a.status, name: a.name, contact: a.contact, note: a.note, address: a.address, phone: a.phone, email: a.email, kids: a.kids });
       });
       Object.keys(by).forEach(function (k) { by[k].forEach(function (g) { out.push(g); }); });
     });
@@ -1435,8 +1439,9 @@ a.btn { text-decoration: none; display: inline-block; text-align: center; }
       var top = el('p', 'when', prettyDay(g.day) + ', ' + hourLabel(g.hours[0]) + ' to ' + hourLabel(g.hours[g.hours.length - 1] + 1));
       c.appendChild(top);
       c.appendChild(el('p', 'badge-line', pending ? 'Waiting for your answer' : 'Confirmed'));
-      c.appendChild(el('p', '', (g.name || 'A client') + (g.contact ? ' · ' + g.contact : '')));
-      if (g.note) c.appendChild(el('p', 'about', g.note));
+      c.appendChild(el('p', '', g.name || 'A client'));
+      var det = [['Address', g.address], ['Phone', g.phone || g.contact], ['Email', g.email], ['Children', g.kids], ['Important info', g.note]];
+      det.forEach(function (d) { if (clean(d[1])) { var line = el('p', 'about'); line.appendChild(el('strong', '', d[0] + ': ')); line.appendChild(document.createTextNode(clean(d[1]))); c.appendChild(line); } });
       var acts = el('div', 'panel-actions');
       if (pending) {
         var ok = el('button', 'btn small', 'Confirm booking'); ok.type = 'button'; ok.disabled = calBusy;
