@@ -1380,7 +1380,20 @@ a.btn { text-decoration: none; display: inline-block; text-align: center; }
       var inAddr = fld('rqAddress', 'Address', 'text', 'Street, city and any gate or door details');
       var inPhone = fld('rqPhone', 'Phone number', 'tel', 'Best number for the sitter to reach you');
       var inEmail = fld('rqEmail', 'Email (optional)', 'email', 'name@example.com');
-      var inKids = fld('rqKids', 'Children (names and ages)', 'text', 'For example: Maya, 6 and Eli, 3', true);
+      var kidWrap = el('div', 'field');
+      kidWrap.appendChild(el('label', '', 'Children'));
+      var kidRows = [];
+      function addKid() {
+        var n = kidRows.length + 1;
+        var row = el('div'); row.style.cssText = 'display:flex;gap:8px;margin-top:6px;flex-wrap:wrap';
+        var kn = el('input'); kn.type = 'text'; kn.id = 'rqKidName' + n; kn.placeholder = 'Child ' + n + ' name'; kn.maxLength = 40; kn.style.cssText = 'flex:2 1 160px;min-width:0';
+        var ka = el('input'); ka.type = 'number'; ka.id = 'rqKidAge' + n; ka.placeholder = 'Age'; ka.min = 0; ka.max = 17; ka.style.cssText = 'flex:1 1 80px;min-width:0';
+        kn.setAttribute('aria-label', 'Child ' + n + ' name'); ka.setAttribute('aria-label', 'Child ' + n + ' age');
+        row.appendChild(kn); row.appendChild(ka); kidWrap.insertBefore(row, addKidBtn); kidRows.push({ n: kn, a: ka });
+      }
+      var addKidBtn = el('button', 'btn ghost small', '+ Add another child'); addKidBtn.type = 'button'; addKidBtn.style.marginTop = '8px';
+      addKidBtn.addEventListener('click', addKid);
+      kidWrap.appendChild(addKidBtn); f.appendChild(kidWrap); addKid();
       var inNote = fld('rqNote', 'Anything else the sitter should know (optional)', 'text', 'Allergies, bedtime, house rules, emergency contact, pets', true);
       var fe = el('p', 'error', ''); fe.hidden = true;
       var go = el('button', 'btn gold small', 'Send request for ' + plural(chosen.length, 'hour', 'hours')); go.type = 'submit';
@@ -1390,8 +1403,8 @@ a.btn { text-decoration: none; display: inline-block; text-align: center; }
       f.appendChild(fe); f.appendChild(row2);
       f.addEventListener('submit', function (e) {
         e.preventDefault();
-        var nm = clean(inName.value), ad = clean(inAddr.value), ph = clean(inPhone.value), em = clean(inEmail.value), kd = clean(inKids.value);
-        if (!nm || !ad || !ph || !kd) { fe.hidden = false; fe.textContent = 'Add your name, address, phone number, and your children\'s names and ages so the sitter can prepare.'; return; }
+        var nm = clean(inName.value), ad = clean(inAddr.value), ph = clean(inPhone.value), em = clean(inEmail.value), kd = kidRows.map(function (k) { var nm2 = clean(k.n.value), ag = clean(k.a.value); return nm2 ? nm2 + (ag ? ' (' + ag + ')' : '') : ''; }).filter(Boolean).join(', ');
+        if (!nm || !ad || !ph || !kd) { fe.hidden = false; fe.textContent = 'Add your name, address, phone number and at least one child\'s name and age so the sitter can prepare.'; return; }
         if (em && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) { fe.hidden = false; fe.textContent = 'That email address does not look right.'; return; }
         reqOpen = false;
         availWrite(setSlots(sid, day, chosen, 'requested', { client_name: nm.slice(0, 60), client_contact: (ph + (em ? ' / ' + em : '')).slice(0, 120), client_address: ad.slice(0, 160), client_phone: ph.slice(0, 30), client_email: em.slice(0, 80), client_kids: kd.slice(0, 300), note: clean(inNote.value).slice(0, 400) }));
