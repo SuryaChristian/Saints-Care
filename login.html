@@ -112,7 +112,11 @@ input{width:100%;font:16px var(--fb);padding:12px;border:1px solid var(--line);b
   var mode = 'in', sb = null, role = '';
   function store(k, v) { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} }
   function load(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }
-  function homeFor(r) { return r === 'client' ? 'index.html#sitters' : 'index.html#me'; }
+  function homeFor(r) {
+    var nx = load('sc_next');
+    if (/^#cancel-[0-9a-zA-Z-]+$/.test(nx)) return 'index.html' + nx;
+    return r === 'client' ? 'index.html#sitters' : 'index.html#me';
+  }
   var ready = false, signedUser = null;
   /* Only SIGN UP asks sitter or client. Log in goes straight to the form. */
   function layout() {
