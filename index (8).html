@@ -1,0 +1,2188 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Saints Care</title>
+
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=DM+Sans:wght@400;500;700&display=swap">
+<style>
+/* Layout: navy top bar with a gold rule. Home page = intro, school picker cards, stats. Sitters page = school switcher, search, area chips, grid of profile cards. Join form opens as a modal. */
+:root {
+  --bg: #F3F5F9;
+  --surface: #FFFFFF;
+  --ink: #16213A;
+  --muted: #56627C;
+  --line: #DAE0EB;
+  --accent: #1D3FA8;
+  --on-accent: #FFFFFF;
+  --tint: #E6ECFB;
+  --tint-ink: #1D3FA8;
+  --masthead: #14213D;
+  --masthead-ink: #F5F7FB;
+  --masthead-muted: #B7C2DB;
+  --gold: #F2B134;
+  --on-gold: #14213D;
+  --danger: #B3261E;
+  --av1-bg: #DCE6FF; --av1-ink: #1D3FA8;
+  --av2-bg: #FCE9C2; --av2-ink: #7A4B00;
+  --av3-bg: #D6F0E4; --av3-ink: #0F5A3A;
+  --av4-bg: #F6DCE6; --av4-ink: #8A1F4B;
+  --font-display: 'Bricolage Grotesque', 'Helvetica Neue', Arial, sans-serif;
+  --font-body: 'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0C1322; --surface: #151E33; --ink: #EAEFF9; --muted: #A3AFC9; --line: #26324F;
+    --accent: #9DBBFF; --on-accent: #0C1322; --tint: #232F55; --tint-ink: #BFD1FF;
+    --masthead: #09101E; --danger: #FF8A80;
+    --av1-bg: #253766; --av1-ink: #CFDCFF; --av2-bg: #4A3910; --av2-ink: #FBD98A;
+    --av3-bg: #164233; --av3-ink: #A6E6C9; --av4-bg: #4D2236; --av4-ink: #F7BFD6;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0C1322; --surface: #151E33; --ink: #EAEFF9; --muted: #A3AFC9; --line: #26324F;
+  --accent: #9DBBFF; --on-accent: #0C1322; --tint: #232F55; --tint-ink: #BFD1FF;
+  --masthead: #09101E; --danger: #FF8A80;
+  --av1-bg: #253766; --av1-ink: #CFDCFF; --av2-bg: #4A3910; --av2-ink: #FBD98A;
+  --av3-bg: #164233; --av3-ink: #A6E6C9; --av4-bg: #4D2236; --av4-ink: #F7BFD6;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html { padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
+body { margin: 0; }
+img { max-width: 100%; }
+[hidden] { display: none !important; }
+body {
+  background: var(--bg); color: var(--ink);
+  font-family: var(--font-body); font-size: 16px; line-height: 1.5;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 0;
+}
+h1, h2, h3 { font-family: var(--font-display); text-wrap: balance; margin: 0; }
+button, select { font: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+
+/* Top bar */
+.masthead {
+  background: var(--masthead); color: var(--masthead-ink);
+  margin-left: calc(-1 * max(16px, env(safe-area-inset-left, 0px)));
+  margin-right: calc(-1 * max(16px, env(safe-area-inset-right, 0px)));
+  margin-top: calc(-1 * env(safe-area-inset-top, 0px));
+  padding-top: env(safe-area-inset-top, 0px);
+  border-bottom: 4px solid var(--gold);
+}
+.masthead-in {
+  max-width: none; margin: 0;
+  padding: 14px max(16px, env(safe-area-inset-right, 0px)) 14px max(16px, env(safe-area-inset-left, 0px));
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 24px;
+}
+.brand { font-family: var(--font-display); font-weight: 800; font-size: 1.5rem; letter-spacing: -0.01em; color: var(--masthead-ink); text-decoration: none; }
+.nav { display: flex; gap: 18px; flex: 1; }
+.nav a { color: var(--masthead-muted); text-decoration: none; padding: 6px 2px; border-bottom: 2px solid transparent; font-weight: 500; }
+.nav a[aria-current="page"] { color: var(--masthead-ink); border-bottom-color: var(--gold); }
+
+.btn {
+  border: 0; border-radius: 10px; padding: 11px 18px; font-weight: 700;
+  background: var(--accent); color: var(--on-accent);
+}
+a.btn { display: inline-block; text-decoration: none; }
+.btn.gold { background: var(--gold); color: var(--on-gold); }
+.btn.ghost { background: transparent; color: var(--ink); border: 1px solid var(--line); }
+.btn.small { padding: 7px 12px; font-size: 0.875rem; }
+.btn.danger { color: var(--danger); border-color: var(--danger); }
+.btn[disabled] { opacity: 0.55; cursor: default; }
+
+main { max-width: 1080px; margin: 0 auto; padding-block: 24px 40px; display: grid; gap: 24px; }
+
+/* Home */
+.hero { display: grid; gap: 14px; padding-top: 12px; max-width: 760px; }
+.eyebrow { margin: 0; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); font-weight: 700; }
+.hero h1 { font-size: clamp(2.1rem, 6.5vw, 3.6rem); font-weight: 800; line-height: 1.04; letter-spacing: -0.02em; }
+.lede { margin: 0; font-size: 1.1rem; color: var(--muted); max-width: 58ch; }
+.hero-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 4px; }
+.home-block { display: grid; gap: 12px; }
+.home-block h2 { font-size: 1.3rem; font-weight: 800; }
+.school-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; }
+.school-item { display: grid; gap: 6px; align-content: start; }
+.school-card {
+  background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px;
+  display: grid; gap: 2px; color: var(--ink); text-decoration: none;
+}
+.school-card:hover { border-color: var(--accent); }
+.school-card strong { font-family: var(--font-display); font-size: 1.25rem; font-weight: 800; overflow-wrap: anywhere; }
+.school-card span { color: var(--muted); font-size: 0.9rem; }
+.school-form { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin: 0; }
+.stats > div { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; display: grid; gap: 2px; }
+.stats dt { color: var(--muted); font-size: 0.85rem; order: 2; }
+.stats dd { margin: 0; font-family: var(--font-display); font-weight: 800; font-size: 2rem; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.two-col { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 24px; align-items: start; }
+.two-col > div { display: grid; gap: 10px; min-width: 0; }
+.plain { margin: 0; padding-left: 1.1em; display: grid; gap: 4px; }
+.about-text { margin: 0; color: var(--muted); max-width: 52ch; }
+
+/* Sitters page */
+.page-title { font-size: 1.8rem; font-weight: 800; }
+.filters { display: grid; gap: 12px; }
+.filter-row { display: flex; flex-wrap: wrap; gap: 10px; }
+.search, .select {
+  padding: 11px 14px; border-radius: 10px; border: 1px solid var(--line);
+  background: var(--surface); color: var(--ink); font: inherit; min-width: 0; max-width: 100%;
+}
+.search { flex: 1 1 220px; max-width: 420px; }
+.select { flex: 1 1 360px; max-width: 480px; text-overflow: clip; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip {
+  border: 1px solid var(--line); background: var(--surface); color: var(--ink);
+  border-radius: 999px; padding: 6px 14px; font-size: 0.9rem;
+}
+.chip[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+.count { color: var(--muted); font-size: 0.9rem; margin: 0; }
+
+/* Cards */
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(236px, 1fr)); gap: 16px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; display: flex; flex-direction: column; min-width: 0; }
+.photo { width: 100%; aspect-ratio: 1 / 1; object-fit: cover; display: block; max-width: 100%; }
+.avatar {
+  width: 100%; aspect-ratio: 1 / 1; display: grid; place-items: center;
+  font-family: var(--font-display); font-weight: 800; font-size: 3.4rem; letter-spacing: 0.02em;
+}
+.av1 { background: var(--av1-bg); color: var(--av1-ink); }
+.av2 { background: var(--av2-bg); color: var(--av2-ink); }
+.av3 { background: var(--av3-bg); color: var(--av3-ink); }
+.av4 { background: var(--av4-bg); color: var(--av4-ink); }
+.card-body { padding: 14px 16px 16px; display: grid; gap: 10px; min-width: 0; flex: 1; align-content: start; }
+.card-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.card h3 { font-size: 1.2rem; font-weight: 800; overflow-wrap: anywhere; }
+.age { color: var(--muted); font-size: 0.9rem; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.school-line { margin: -6px 0 0; color: var(--muted); font-size: 0.9rem; overflow-wrap: anywhere; }
+.label { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); font-weight: 700; margin: 0 0 4px; }
+.pills { display: flex; flex-wrap: wrap; gap: 6px; }
+.pill { background: var(--tint); color: var(--tint-ink); border-radius: 999px; padding: 3px 10px; font-size: 0.85rem; overflow-wrap: anywhere; }
+.badge { border: 1px solid var(--line); color: var(--ink); border-radius: 999px; padding: 3px 10px; font-size: 0.8rem; }
+.facts { display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; margin: 0; font-size: 0.9rem; }
+.facts dt { color: var(--muted); }
+.facts dd { margin: 0; overflow-wrap: anywhere; }
+.about { margin: 0; color: var(--ink); font-size: 0.95rem; overflow-wrap: anywhere; }
+.contact { margin: 0; font-size: 0.9rem; overflow-wrap: anywhere; color: var(--ink); }
+a.contact { color: var(--accent); font-weight: 700; }
+.card-actions { display: flex; gap: 8px; margin-top: 2px; }
+
+/* Empty + status */
+.empty { background: var(--surface); border: 1px dashed var(--line); border-radius: 14px; padding: 32px 20px; text-align: center; display: grid; gap: 10px; justify-items: center; }
+.empty h2 { font-size: 1.4rem; }
+.empty p { margin: 0; color: var(--muted); max-width: 44ch; }
+.status { color: var(--muted); font-size: 0.9rem; margin: 0; }
+.note { color: var(--muted); font-size: 0.85rem; margin: 0; max-width: 70ch; }
+
+/* Modal */
+.overlay {
+  position: fixed; inset: 0; z-index: 20; background: rgba(8, 13, 26, 0.65);
+  display: grid; place-items: center;
+  padding: calc(16px + env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) calc(16px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
+}
+.dialog { background: var(--surface); color: var(--ink); border-radius: 16px; width: 100%; max-width: 480px; max-height: 100%; overflow: auto; padding: 22px; border: 1px solid var(--line); }
+.dialog h2 { font-size: 1.5rem; font-weight: 800; margin-bottom: 4px; }
+.dialog form { display: grid; gap: 14px; margin-top: 14px; }
+.field { display: grid; gap: 5px; }
+.field label { font-weight: 700; font-size: 0.92rem; }
+.field label.check { display: flex; align-items: center; gap: 8px; font-weight: 500; }
+.check input { width: 18px; height: 18px; accent-color: var(--accent); }
+.field .hint { color: var(--muted); font-size: 0.82rem; }
+.field input[type="text"], .field input[type="number"], .field input[type="email"], .field input[type="tel"], .field input[type="password"], .field select, .field textarea {
+  width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line);
+  background: var(--bg); color: var(--ink); font: inherit;
+}
+.field textarea { resize: vertical; min-height: 64px; }
+.photo-row { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.preview { width: 84px; height: 84px; border-radius: 14px; object-fit: cover; background: var(--tint); display: block; }
+.preview-empty { width: 84px; height: 84px; border-radius: 14px; background: var(--tint); color: var(--tint-ink); display: grid; place-items: center; font-size: 0.78rem; text-align: center; padding: 6px; }
+.safety { background: var(--tint); color: var(--tint-ink); border-radius: 10px; padding: 10px 12px; font-size: 0.88rem; margin: 0; }
+.error { color: var(--danger); font-size: 0.9rem; margin: 0; }
+.dialog-actions { display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; }
+.req-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.req-list li { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; }
+.req-list li > span { overflow-wrap: anywhere; min-width: 0; }
+/* Find a school dropdown */
+.masthead-in { position: relative; }
+.menu-wrap { position: relative; display: inline-block; }
+.menu-panel {
+  position: absolute; z-index: 15; top: calc(100% + 6px); left: 0;
+  min-width: 260px; max-width: min(340px, calc(100vw - 32px)); max-height: min(60vh, 420px); overflow-y: auto;
+  margin: 0; padding: 6px; list-style: none;
+  background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: 12px;
+  box-shadow: 0 10px 30px rgba(8, 13, 26, 0.25);
+}
+.menu-panel a { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 9px 12px; border-radius: 8px; color: var(--ink); text-decoration: none; }
+.menu-panel a:hover, .menu-panel a:focus-visible { background: var(--tint); }
+.menu-panel .num { color: var(--muted); font-size: 0.85rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.menu-panel .sep { border-top: 1px solid var(--line); margin: 4px 0; }
+.menu-note { padding: 9px 12px; color: var(--muted); font-size: 0.9rem; }
+.nav-btn { background: transparent; border: 0; border-bottom: 2px solid transparent; color: var(--masthead-muted); padding: 6px 2px; font-weight: 500; }
+.nav-btn[aria-expanded="true"] { color: var(--masthead-ink); border-bottom-color: var(--gold); }
+@media (max-width: 600px) {
+  .nav-menu.menu-wrap { position: static; }
+  .nav-menu .menu-panel { left: 0; right: 0; top: 100%; max-width: none; min-width: 0; }
+}
+/* Home page bands */
+#viewHome { max-width: none; padding-block: 0; gap: 0; display: block; margin: 0; }
+.band {
+  margin-left: calc(-1 * max(16px, env(safe-area-inset-left, 0px)));
+  margin-right: calc(-1 * max(16px, env(safe-area-inset-right, 0px)));
+}
+.band.alt { background: var(--surface); border-block: 1px solid var(--line); }
+.wrap {
+  max-width: 1080px; margin: 0 auto;
+  padding: 44px max(16px, env(safe-area-inset-right, 0px)) 44px max(16px, env(safe-area-inset-left, 0px));
+}
+.wrap.tight { padding-block: 20px; }
+.wrap h2 { font-size: clamp(1.5rem, 4vw, 2rem); font-weight: 800; letter-spacing: -0.01em; margin-bottom: 18px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.hero-band {
+  background: radial-gradient(900px 420px at 88% -10%, rgba(242, 177, 52, 0.22), transparent 60%), var(--masthead);
+  color: var(--masthead-ink);
+}
+.hero2 { display: grid; gap: 16px; padding-block: 56px 48px; }
+.kicker { margin: 0; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.12em; color: var(--gold); font-weight: 700; }
+.hero2 h1 { font-size: clamp(2.2rem, 7vw, 4rem); font-weight: 800; line-height: 1.03; letter-spacing: -0.02em; max-width: 16ch; }
+.hero-sub { margin: 0; color: var(--masthead-muted); font-size: 1.1rem; max-width: 52ch; }
+.find-form { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 6px; max-width: 640px; }
+.find-form .select { flex: 1 1 340px; max-width: none; padding: 13px 14px; border-radius: 10px; }
+.find-form .btn { padding: 13px 22px; }
+.btn.on-dark { background: transparent; color: var(--masthead-ink); border: 1px solid rgba(245, 247, 251, 0.45); }
+.from-row { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; margin-top: 10px; }
+.from-label { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--masthead-muted); font-weight: 700; }
+.from-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.from-chips a { color: var(--masthead-ink); text-decoration: none; border: 1px solid rgba(245, 247, 251, 0.3); border-radius: 999px; padding: 4px 12px; font-size: 0.9rem; }
+.from-chips a:hover, .from-chips a:focus-visible { border-color: var(--gold); }
+.sec-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px 16px; }
+.sec-head h2 { margin-bottom: 18px; }
+.more { color: var(--accent); font-weight: 700; text-decoration: none; }
+.more:hover { text-decoration: underline; }
+.mini .photo, .mini .avatar { aspect-ratio: 4 / 3; }
+.mini .avatar { font-size: 2.6rem; }
+.mini .card-body { gap: 8px; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; }
+.tile { background: var(--bg); border: 1px solid var(--line); border-radius: 14px; padding: 18px; display: grid; gap: 4px; align-content: start; min-width: 0; }
+.alt .tile { background: var(--bg); }
+.tile strong { font-family: var(--font-display); font-weight: 800; font-size: 2.2rem; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.tile span { color: var(--muted); overflow-wrap: anywhere; }
+.tiles.areas .tile { background: var(--surface); padding: 14px 16px; }
+.tiles.areas .tile strong { font-size: 1.1rem; }
+.feat { background: var(--bg); border: 1px solid var(--line); border-radius: 14px; padding: 18px; min-width: 0; }
+.feat h3 { font-size: 1.1rem; font-weight: 800; margin-bottom: 6px; }
+.feat p { margin: 0; color: var(--muted); }
+.how { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 32px; align-items: center; }
+.steps { margin: 0 0 22px; padding: 0; list-style: none; counter-reset: s; display: grid; gap: 14px; }
+.steps li { counter-increment: s; position: relative; padding-left: 46px; min-height: 34px; }
+.steps li::before {
+  content: counter(s); position: absolute; left: 0; top: 0; width: 34px; height: 34px; border-radius: 50%;
+  display: grid; place-items: center; background: var(--gold); color: var(--on-gold); font-weight: 800; font-family: var(--font-display);
+}
+.how-art { display: grid; gap: 12px; }
+.art-card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 14px; display: grid; grid-template-columns: 40px 1fr; grid-template-rows: auto auto; gap: 8px 12px; }
+.art-card.shift { margin-left: 28px; }
+.art-dot { grid-row: 1 / 3; width: 40px; height: 40px; border-radius: 50%; background: var(--tint); }
+.art-line { height: 10px; border-radius: 6px; background: var(--line); }
+.w45 { width: 45%; } .w50 { width: 50%; } .w60 { width: 60%; } .w65 { width: 65%; } .w70 { width: 70%; } .w80 { width: 80%; }
+.cta-band { background: var(--masthead); color: var(--masthead-ink); }
+.cta { display: grid; gap: 18px; justify-items: start; padding-block: 52px; }
+.cta h2 { max-width: 22ch; margin: 0; }
+.cta-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.foot { background: var(--masthead); color: var(--masthead-muted); border-top: 1px solid rgba(245, 247, 251, 0.12); margin-top: 0; }
+.foot-in { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 14px 32px; padding-block: 28px; font-size: 0.9rem; }
+.foot-in .brand { font-size: 1.2rem; }
+.foot-in p { margin: 6px 0 0; max-width: 48ch; }
+.foot-links { display: flex; gap: 18px; align-items: flex-start; }
+.foot-links a { color: var(--masthead-ink); text-decoration: none; }
+@media (max-width: 760px) { .how { grid-template-columns: minmax(0, 1fr); } .art-card.shift { margin-left: 0; } }
+.dialog.small { max-width: 380px; display: grid; gap: 12px; }
+.dialog.small h2 { margin: 0; }
+.btn.danger-fill { background: var(--danger); color: var(--on-accent); }
+.editor { display: grid; gap: 10px; max-width: 280px; }
+#photoCanvas { width: 100%; aspect-ratio: 1 / 1; height: auto; display: block; border-radius: 14px; border: 1px solid var(--line); touch-action: none; cursor: grab; background: #fff; }
+.editor-controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.editor-controls input[type="range"] { flex: 1 1 120px; min-width: 0; accent-color: var(--accent); }
+.card.clickable { cursor: pointer; }
+.card.clickable:hover { border-color: var(--accent); }
+.signin { display: grid; gap: 14px; max-width: 520px; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 24px; margin-top: 12px; }
+.si-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+a.btn { text-decoration: none; display: inline-block; text-align: center; }
+.auth { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: flex-end; }
+.auth .btn { padding: 8px 14px; }
+@media (max-width: 760px) {
+  .brand { order: 1; }
+  .auth { order: 2; margin-left: auto; }
+  .nav { order: 3; flex-basis: 100%; }
+}
+.si-box { display: grid; gap: 14px; }
+.si-form { display: grid; gap: 12px; }
+.or { margin: 0; text-align: center; color: var(--muted); font-size: 0.85rem; }
+.btn.google { background: var(--surface); color: var(--ink); border: 1px solid var(--line); }
+.cal { display: grid; gap: 12px; max-width: 100%; }
+.cal-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.cal-head strong { font-family: var(--font-display); font-size: 1.4rem; }
+.cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+.cal-dow { text-align: center; font-size: 0.8rem; color: var(--muted); font-weight: 700; padding: 2px 0; text-transform: uppercase; letter-spacing: 0.06em; }
+.cal-day { position: relative; overflow: hidden; min-height: 84px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--ink); font: inherit; padding: 8px; display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between; text-align: left; min-width: 0; }
+.cal-day .n { font-weight: 700; font-size: 1.1rem; position: relative; z-index: 1; }
+.cal-day .t { font-size: 0.74rem; color: var(--muted); position: relative; z-index: 1; line-height: 1.15; }
+.cal-day .bar { position: absolute; left: 0; right: 0; bottom: 0; background: var(--tint); opacity: 0.9; }
+.cal-day.blank { border: 0; background: transparent; visibility: hidden; }
+.cal-day.past { opacity: 0.4; }
+.cal-day.partial { border-color: var(--accent); }
+.cal-day.booked { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.cal-day.booked .t { color: var(--on-accent); }
+.cal-day.unavailable { background: var(--line); }
+.cal-day.today { outline: 2px solid var(--gold); outline-offset: 1px; }
+.cal-day.sel { outline: 3px solid var(--accent); outline-offset: 1px; }
+.cal-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 0.85rem; color: var(--muted); }
+.cal-legend i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; border: 1px solid var(--line); background: var(--bg); }
+.cal-legend i.b { background: var(--accent); border-color: var(--accent); }
+.cal-legend i.u { background: var(--line); }
+.cal-legend i.p { background: var(--tint); border-color: var(--accent); }
+.cal-panel { border: 1px solid var(--line); border-radius: 12px; padding: 16px; background: var(--bg); display: grid; gap: 12px; }
+.cal-panel p { margin: 0; }
+.cal-panel h3 { font-size: 1.2rem; font-weight: 800; }
+.slot-group { display: grid; gap: 6px; }
+.slots { display: grid; grid-template-columns: repeat(auto-fill, minmax(82px, 1fr)); gap: 6px; }
+.slot { border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink); font: inherit; font-size: 0.9rem; padding: 9px 4px; text-align: center; }
+.slot.booked { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.slot.unavailable { background: var(--line); color: var(--muted); text-decoration: line-through; }
+.slot.mine { box-shadow: inset 0 0 0 2px var(--gold); }
+.slot.sel { outline: 3px solid var(--gold); outline-offset: 1px; }
+.slot[disabled] { cursor: default; }
+.panel-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+@media (max-width: 560px) { .cal-day { min-height: 58px; padding: 5px; } .cal-day .t { display: none; } .cal-grid { gap: 4px; } }
+.slot.requested { background: var(--tint); border: 1px dashed var(--accent); color: var(--tint-ink); }
+.cal-day.pending { border: 1px dashed var(--accent); }
+.cal-legend i.r { background: var(--tint); border: 1px dashed var(--accent); }
+.bell { position: relative; }
+.bell .dot { display: inline-grid; place-items: center; min-width: 22px; height: 22px; padding: 0 6px; margin-left: 8px; border-radius: 11px; background: var(--danger); color: #fff; font-size: 0.78rem; font-weight: 700; }
+.bell.has-new { border-color: var(--danger); }
+.notif-panel { border: 2px solid var(--accent); border-radius: 12px; padding: 14px; }
+.req.new { border-color: var(--accent); border-left-width: 4px; }
+.req .badge-line { font-size: 0.82rem; font-weight: 700; color: var(--muted); }
+.req-list { display: grid; gap: 10px; }
+.req { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; background: var(--bg); display: grid; gap: 4px; }
+.req p { margin: 0; }
+.req .when { font-weight: 700; }
+.req-form { display: grid; gap: 10px; }
+.req-form .field { margin: 0; }
+.name-link { color: inherit; text-decoration: none; }
+.name-link:hover, .name-link:focus-visible { text-decoration: underline; }
+.view-link { color: var(--accent); font-weight: 700; text-decoration: none; }
+.view-link:hover, .view-link:focus-visible { text-decoration: underline; }
+.profile { display: grid; gap: 20px; max-width: 760px; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 22px; min-width: 0; }
+.profile-head { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 20px; align-items: center; }
+.profile-head .photo, .profile-head .avatar { width: 150px; height: 150px; aspect-ratio: 1 / 1; border-radius: 16px; font-size: 3rem; }
+.profile-head h1 { font-size: clamp(1.6rem, 5vw, 2.2rem); font-weight: 800; line-height: 1.1; overflow-wrap: anywhere; }
+.profile-head p { margin: 4px 0 0; color: var(--muted); overflow-wrap: anywhere; }
+.profile-sec { display: grid; gap: 6px; min-width: 0; }
+.contact-box { border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; background: var(--bg); }
+.contact-box .facts { font-size: 1rem; gap: 8px 14px; }
+.contact-box .contact { font-size: 1rem; }
+@media (max-width: 480px) { .profile-head { grid-template-columns: minmax(0, 1fr); } }
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; transition: none !important; animation: none !important; } }
+</style>
+</head>
+<body>
+
+<header class="masthead">
+  <div class="masthead-in">
+    <a class="brand" href="#home">Saints Care</a>
+    <nav class="nav" aria-label="Main">
+      <a href="#home" id="navHome">Home</a>
+      <a href="#sitters" id="navSitters">Find a sitter</a>
+      <div class="menu-wrap nav-menu" id="navMenu"></div>
+    </nav>
+    <div class="auth">
+      <button class="btn gold" id="joinBtn" type="button" hidden>Add me to the list</button>
+      <a class="btn on-dark" id="logInBtn" href="login.html#login">Log in</a>
+      <a class="btn gold" id="signUpBtn" href="login.html#signup">Sign up</a>
+      <a class="btn gold" id="myBtn" href="#me" hidden>My profile</a>
+      <button class="btn on-dark" id="logOutBtn" type="button" hidden>Log out</button>
+    </div>
+  </div>
+</header>
+
+<main id="viewHome">
+  <section class="band hero-band" aria-labelledby="heroH">
+    <div class="wrap hero2">
+      <p class="kicker">Student babysitters</p>
+      <h1 id="heroH">Your perfect sitter goes to your school.</h1>
+      <p class="hero-sub" id="heroCount">Loading sitters...</p>
+      <form class="find-form" id="findForm" novalidate>
+        <label class="sr" for="findSchool">Your school</label>
+        <select class="select" id="findSchool"></select>
+        <button class="btn gold" type="submit" id="findBtn">Search</button>
+        <button class="btn on-dark" type="button" id="heroJoin" hidden>I'm a sitter</button>
+      </form>
+      <div class="from-row" id="fromRow" hidden>
+        <span class="from-label">Sitters from</span>
+        <div class="from-chips" id="fromChips"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" id="schoolAdmin" aria-labelledby="schoolHead" hidden>
+    <div class="wrap tight">
+      <h2 id="schoolHead">School requests</h2>
+      <div id="reqWrap"><ul class="req-list" id="reqList"></ul></div>
+    </div>
+  </section>
+
+  <section class="band" aria-labelledby="meetH">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2 id="meetH">Meet some of our sitters</h2>
+        <a class="more" href="#sitters">See all sitters</a>
+      </div>
+      <p class="status" id="meetStatus">Loading sitters...</p>
+      <div class="grid" id="meetGrid"></div>
+    </div>
+  </section>
+
+  <section class="band alt" aria-labelledby="lookH">
+    <div class="wrap">
+      <h2 id="lookH">What families look for</h2>
+      <div class="tiles">
+        <div class="tile"><strong id="tDrive">-</strong><span>sitters willing to drive the kids</span></div>
+        <div class="tile"><strong id="tCpr">-</strong><span>sitters who list CPR training</span></div>
+        <div class="tile"><strong id="tCamp">-</strong><span>sitters with school summer camp experience</span></div>
+        <div class="tile"><strong id="tAreas">-</strong><span>areas where sitters will babysit</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" aria-labelledby="howH">
+    <div class="wrap how">
+      <div>
+        <h2 id="howH">Sitters from your school, in three steps</h2>
+        <ol class="steps">
+          <li><strong>Pick your school.</strong> Every sitter is listed under the school they attend.</li>
+          <li><strong>Browse the profiles.</strong> Check areas, ages, rates, driving and credentials, and filter by where you live.</li>
+          <li><strong>Get in touch.</strong> Reach out to the sitter, or to a parent, using the contact on the profile.</li>
+        </ol>
+        <a class="btn" href="#sitters">Get started</a>
+      </div>
+      <div class="how-art" aria-hidden="true">
+        <div class="art-card"><span class="art-dot"></span><span class="art-line w70"></span><span class="art-line w45"></span></div>
+        <div class="art-card shift"><span class="art-dot"></span><span class="art-line w60"></span><span class="art-line w80"></span></div>
+        <div class="art-card"><span class="art-dot"></span><span class="art-line w50"></span><span class="art-line w65"></span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band alt" aria-labelledby="safeH">
+    <div class="wrap">
+      <h2 id="safeH">Made for the school community</h2>
+      <div class="tiles four">
+        <div class="feat"><h3>Your school only</h3><p>Browse sitters by the school they attend, so families know where a sitter is from.</p></div>
+        <div class="feat"><h3>Real names</h3><p>Every profile shows the sitter's full name, so families know who they are choosing.</p></div>
+        <div class="feat"><h3>No home addresses</h3><p>Sitters name towns and neighborhoods, not streets.</p></div>
+        <div class="feat"><h3>Check for yourself</h3><p>Credentials are written by the sitters. Ask for references and decide what is right for your family.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" aria-labelledby="whereH">
+    <div class="wrap">
+      <h2 id="whereH">Where sitters will go</h2>
+      <div class="tiles areas" id="areaTiles"></div>
+    </div>
+  </section>
+
+  <section class="band cta-band" aria-labelledby="ctaH">
+    <div class="wrap cta">
+      <h2 id="ctaH">Find the care you need from someone at your school.</h2>
+      <div class="cta-actions">
+        <a class="btn gold" href="#sitters">Find your sitter</a>
+        <button class="btn on-dark" type="button" id="ctaJoin" hidden>I'm a sitter</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<main id="viewSchools" hidden>
+  <h2 class="page-title">Choose your school</h2>
+  <p class="lede">Pick a school to see the students there who babysit.</p>
+  <p class="status" id="pickStatus">Loading schools...</p>
+  <div class="school-grid" id="schoolPick"></div>
+
+  <section class="home-block" id="requestBox" hidden aria-labelledby="reqHead">
+    <h2 id="reqHead">Don't see your school?</h2>
+    <p class="about-text" id="requestHelp"></p>
+    <form class="school-form" id="requestForm" novalidate>
+      <label for="requestName" class="label" style="margin:0">School name</label>
+      <input class="search" type="text" id="requestName" maxlength="60" autocomplete="off">
+      <button class="btn small" type="submit" id="requestBtn">Add my school</button>
+    </form>
+    <p class="status" id="requestMsg" role="status" hidden></p>
+  </section>
+</main>
+
+<main id="viewSignin" hidden>
+  <section class="signin">
+    <h2 class="page-title" id="siTitle">Log in</h2>
+    <p class="about-text" id="siText"></p>
+    <div id="siIn" hidden>
+      <div class="si-actions">
+        <a class="btn gold" id="siMy" href="#sitter-none">My profile</a>
+        <a class="btn" href="#sitters">Find your sitter</a>
+        <button class="btn ghost" type="button" id="siOut">Log out</button>
+      </div>
+    </div>
+    <div id="siOutBox" class="si-box">
+      <button class="btn google" type="button" id="siGoogle">Continue with Google</button>
+      <p class="or">or use your email</p>
+      <form id="siForm" class="si-form" novalidate>
+        <div class="field"><label for="siEmail">Email</label><input type="email" id="siEmail" autocomplete="email" required></div>
+        <div class="field"><label for="siPass">Password</label><input type="password" id="siPass" autocomplete="current-password" minlength="6" required></div>
+        <button class="btn gold" type="submit" id="siSubmit">Log in</button>
+        <p class="status" id="siMsg" role="status" aria-live="polite" hidden></p>
+      </form>
+      <p class="note"><a id="siSwap" href="#signup">New here? Sign up</a> &middot; <a id="siForgot" href="#login">Forgot your password?</a></p>
+    </div>
+  </section>
+</main>
+
+<main id="viewMe" hidden>
+  <p class="status" id="meStatus" hidden></p>
+  <div id="meBox"></div>
+</main>
+
+<main id="viewProfile" hidden>
+  <p class="status"><a id="profileBack" href="#sitters">&larr; All schools</a></p>
+  <p class="status" id="profileStatus" hidden></p>
+  <div id="profile"></div>
+</main>
+
+<main id="viewSitters" hidden>
+  <p class="status"><a href="#sitters">&larr; All schools</a></p>
+  <h2 class="page-title" id="pageTitle">Find a sitter</h2>
+  <section class="filters" aria-label="Find a sitter">
+    <div class="filter-row">
+      <select class="select" id="schoolSelect" aria-label="School"></select>
+      <input class="search" id="search" type="search" placeholder="Search by name or place" aria-label="Search by name or place" autocomplete="off">
+    </div>
+    <div class="chips" id="chips" role="group" aria-label="Filter by area"></div>
+    <p class="count" id="count" aria-live="polite"></p>
+  </section>
+
+  <p class="status" id="status">Loading sitters...</p>
+  <section class="grid" id="grid" aria-label="Sitters"></section>
+  <section class="empty" id="empty" hidden></section>
+
+  <p class="note">Profiles show a full name, a school, and the places a sitter will babysit. Please never post a home address. Anything you list here is visible to everyone who can open this page.</p>
+</main>
+
+<div class="overlay" id="confirmOverlay" hidden>
+  <div class="dialog small" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle" aria-describedby="confirmText">
+    <h2 id="confirmTitle">Confirm removal</h2>
+    <p class="about-text" id="confirmText"></p>
+    <p class="error" id="confirmError" role="alert" hidden></p>
+    <div class="dialog-actions">
+      <button class="btn ghost" type="button" id="confirmCancel">Cancel</button>
+      <button class="btn danger-fill" type="button" id="confirmOk">Confirm</button>
+    </div>
+  </div>
+</div>
+
+<footer class="band foot">
+  <div class="wrap foot-in">
+    <div>
+      <a class="brand" href="#home">Saints Care</a>
+      <p>A community list of student babysitters. It is not a babysitting agency, so families choose and check their own sitters.</p>
+    </div>
+    <nav class="foot-links" aria-label="Footer">
+      <a href="#home">Home</a>
+      <a href="#sitters">Find your sitter</a>
+    </nav>
+  </div>
+</footer>
+
+<div class="overlay" id="overlay" hidden>
+  <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="dlgTitle">
+    <h2 id="dlgTitle">Add me to the list</h2>
+    <p class="safety">Use your full name, and name towns or neighborhoods, not your street address.</p>
+    <form id="form" novalidate>
+      <div class="field">
+        <label for="fName">Full name (first and last)</label>
+        <input type="text" id="fName" maxlength="60" required autocomplete="off">
+      </div>
+      <div class="field">
+        <label for="fSchool">School</label>
+        <select id="fSchool"></select>
+      </div>
+      <div class="field">
+        <label for="fAge">Age</label>
+        <input type="number" id="fAge" min="12" max="19" inputmode="numeric">
+      </div>
+      <div class="field">
+        <label for="fGrad">Graduation year (optional)</label>
+        <input type="text" id="fGrad" maxlength="4" inputmode="numeric" autocomplete="off">
+      </div>
+      <div class="field">
+        <label for="fPhoto">Profile photo</label>
+        <input type="file" id="fPhoto" accept="image/*">
+        <div class="editor" id="photoEditor" hidden>
+          <canvas id="photoCanvas" width="240" height="240" tabindex="0" role="img" aria-label="Photo preview. Drag to move it, or use the arrow keys."></canvas>
+          <div class="editor-controls">
+            <input type="range" id="photoZoom" min="1" max="4" step="0.01" value="1" aria-label="Zoom">
+            <button class="btn ghost small" type="button" id="photoRotate">Rotate</button>
+            <button class="btn ghost small" type="button" id="clearPhoto">Remove photo</button>
+          </div>
+          <span class="hint">Drag the photo to move it and use the slider to zoom. This square is what will show on your card.</span>
+        </div>
+      </div>
+      <div class="field">
+        <label for="fAreas">Where will you babysit?</label>
+        <input type="text" id="fAreas" maxlength="300" required autocomplete="off">
+        <span class="hint">Separate places with commas.</span>
+      </div>
+      <div class="field">
+        <label for="fAges">Which ages do you babysit? (optional)</label>
+        <input type="text" id="fAges" maxlength="60" autocomplete="off">
+        <span class="hint">For example, 3 to 11.</span>
+      </div>
+      <div class="field">
+        <label for="fRate">Hourly rate (optional)</label>
+        <input type="text" id="fRate" maxlength="40" autocomplete="off">
+      </div>
+      <div class="field">
+        <label class="check"><input type="checkbox" id="fDrives"> I drive myself</label>
+        <label class="check"><input type="checkbox" id="fDrivesKids"> I am willing to drive the kids</label>
+        <label class="check"><input type="checkbox" id="fCamp"> I have worked at a summer camp at my school</label>
+      </div>
+      <div class="field">
+        <label for="fCreds">Credentials (optional)</label>
+        <input type="text" id="fCreds" maxlength="160" autocomplete="off">
+        <span class="hint">For example CPR or a babysitting certification.</span>
+      </div>
+      <div class="field">
+        <label for="fSkills">Extra skills (optional)</label>
+        <textarea id="fSkills" maxlength="160"></textarea>
+        <span class="hint">Arts, athletics, or anything else you bring to babysitting.</span>
+      </div>
+      <div class="field">
+        <label for="fEmail">Email (optional)</label>
+        <span class="hint">Use the same email you log in with. That is how this site knows the profile is yours.</span>
+        <input type="email" id="fEmail" maxlength="80" autocomplete="off">
+      </div>
+      <div class="field">
+        <label for="fPhone">Phone number for texting (optional)</label>
+        <input type="tel" id="fPhone" maxlength="30" autocomplete="off">
+      </div>
+      <div class="field">
+        <label for="fInsta">Instagram (optional)</label>
+        <input type="text" id="fInsta" maxlength="40" autocomplete="off" placeholder="@yourname">
+        <span class="hint">Everything here is visible to anyone who can open this page. A parent or guardian's email or phone is the safest choice.</span>
+      </div>
+      <div class="field">
+        <label for="fContact">Anything else (optional)</label>
+        <input type="text" id="fContact" maxlength="80" autocomplete="off">
+      </div>
+      <p class="error" id="formError" role="alert" hidden></p>
+      <div class="dialog-actions">
+        <button class="btn ghost" type="button" id="cancelBtn">Cancel</button>
+        <button class="btn" type="submit" id="saveBtn">Save profile</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="config.js"></script>
+<script>
+(function () {
+  var $ = function (s) { return document.querySelector(s); };
+  var db = null, uid = null, isOwner = false, userEmail = '', userRole = '', userName = '', stubTried = false, autoOpened = false, loadErr = '', sb = null;
+  var rows = [], schools = [], requests = [], sitLoaded = false, schLoaded = false, pubStats = null;
+  var activeSchool = 'all', activeArea = 'all', query = '', onlyDrives = false;
+  var editingId = null, editingPhoto = '', pendingPhoto = null, clearedPhoto = false;
+  var confirmId = null, confirmSchool = null, confirmTimer = null, loadTimer = null;
+
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text != null) n.textContent = text;
+    return n;
+  }
+  function clean(s) { return String(s == null ? '' : s).trim().replace(/\s+/g, ' '); }
+  function initials(name) {
+    var parts = clean(name).split(' ').filter(Boolean);
+    if (!parts.length) return '?';
+    return (parts[0][0] + (parts.length > 1 ? parts[parts.length - 1][0] : '')).toUpperCase();
+  }
+  function avClass(name) {
+    var h = 0, s = clean(name);
+    for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;
+    return 'av' + ((h % 4) + 1);
+  }
+  function safePhoto(p) {
+    return typeof p === 'string' && p.indexOf('data:image/jpeg;base64,') === 0 ? p : '';
+  }
+  function parseAreas(str) {
+    var seen = {}, out = [];
+    String(str).split(/[,;\n](?![^()]*\))/).forEach(function (p) {
+      var a = clean(p).slice(0, 60), k = a.toLowerCase();
+      if (a && !seen[k]) { seen[k] = 1; out.push(a); }
+    });
+    return out.slice(0, 12);
+  }
+  function areasOf(r) { return Array.isArray(r.areas) ? r.areas.filter(function (a) { return typeof a === 'string'; }) : []; }
+  function nameParts(r) {
+    var parts = clean(r.name).split(' ').filter(Boolean);
+    if (parts.length < 2) return { last: '', first: parts[0] || '' };
+    return { last: parts[parts.length - 1].replace(/\.$/, ''), first: parts.slice(0, -1).join(' ') };
+  }
+  function byLastName(a, b) {
+    var x = nameParts(a), y = nameParts(b);
+    return x.last.localeCompare(y.last, undefined, { sensitivity: 'base' }) || x.first.localeCompare(y.first, undefined, { sensitivity: 'base' });
+  }
+  function slugify(s) {
+    return clean(s).toLowerCase().replace(/[’']/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40);
+  }
+  function schoolName(id) {
+    for (var i = 0; i < schools.length; i++) if (schools[i].id === id) return schools[i].name;
+    return '';
+  }
+  function countFor(id) { return rows.filter(function (r) { return r.school === id; }).length; }
+  function plural(n, one, many) { return n + ' ' + (n === 1 ? one : many); }
+
+  /* ---------- routing ---------- */
+  var activeSitter = '', authMode = 'login', onMePage = false;
+  function route() {
+    var h = location.hash.replace(/^#/, '');
+    var isProfile = h.indexOf('sitter-') === 0;
+    var isSchool = h.indexOf('school-') === 0;
+    var isPick = h === 'sitters';
+    var isSignin = h === 'login' || h === 'signup';
+    if (isSignin && !uid) { location.replace('login.html#' + h); return; }
+    var isMe = h === 'me';
+    authMode = h === 'signup' ? 'signup' : 'login';
+    var sit = isSchool || isPick || isProfile || isSignin || isMe;
+    activeSitter = isProfile ? h.slice(7) : '';
+    if (!isProfile) {
+      var next = isSchool ? h.slice(7) : 'all';
+      if (next !== activeSchool) { activeSchool = next; activeArea = 'all'; }
+    }
+    $('#viewHome').hidden = sit;
+    $('#viewSchools').hidden = !isPick;
+    $('#viewSitters').hidden = !isSchool;
+    $('#viewProfile').hidden = !isProfile;
+    $('#viewSignin').hidden = !isSignin;
+    $('#viewMe').hidden = !isMe;
+    onMePage = isMe;
+    var nh = $('#navHome'), ns = $('#navSitters');
+    if (isSignin || isMe) { ns.removeAttribute('aria-current'); nh.removeAttribute('aria-current'); }
+    else if (sit) { ns.setAttribute('aria-current', 'page'); nh.removeAttribute('aria-current'); }
+    else { nh.setAttribute('aria-current', 'page'); ns.removeAttribute('aria-current'); }
+    window.scrollTo(0, 0);
+    render();
+  }
+
+  /* ---------- find a school menu ---------- */
+  var openMenu = null;
+  function syncMenus() {
+    ['navMenu'].forEach(function (id) {
+      var h = $('#' + id), b = h.querySelector('button'), p = h.querySelector('.menu-panel');
+      if (!b || !p) return;
+      var o = openMenu === id;
+      b.setAttribute('aria-expanded', String(o));
+      p.hidden = !o;
+    });
+  }
+  function buildMenu(id, kind) {
+    var host = $('#' + id);
+    host.textContent = '';
+    var btn = el('button', kind === 'nav' ? 'nav-btn' : 'btn', 'Find a school');
+    btn.type = 'button';
+    btn.setAttribute('aria-haspopup', 'true');
+    var caret = el('span', '', ' ▾');
+    caret.setAttribute('aria-hidden', 'true');
+    btn.appendChild(caret);
+    var panel = el('ul', 'menu-panel');
+    panel.setAttribute('aria-label', 'Schools');
+    function item(href, label, num) {
+      var li = el('li');
+      var a = el('a');
+      a.href = href;
+      a.appendChild(el('span', '', label));
+      if (num != null) a.appendChild(el('span', 'num', num));
+      a.addEventListener('click', function () { openMenu = null; syncMenus(); });
+      li.appendChild(a);
+      panel.appendChild(li);
+    }
+    if (!schLoaded) {
+      panel.appendChild(el('li', 'menu-note', 'Loading schools...'));
+    } else if (!schools.length) {
+      panel.appendChild(el('li', 'menu-note', 'No schools have been added yet.'));
+    } else {
+      schools.forEach(function (s) { item('#school-' + s.id, s.name, sitLoaded ? String(countFor(s.id)) : null); });
+    }
+    btn.addEventListener('click', function () {
+      openMenu = openMenu === id ? null : id;
+      syncMenus();
+    });
+    host.appendChild(btn);
+    host.appendChild(panel);
+  }
+  function renderMenus() {
+    buildMenu('navMenu', 'nav');
+    syncMenus();
+  }
+  document.addEventListener('click', function (e) {
+    if (openMenu && !(e.target.closest && e.target.closest('.menu-wrap'))) { openMenu = null; syncMenus(); }
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && openMenu) {
+      var b = $('#' + openMenu).querySelector('button');
+      openMenu = null; syncMenus();
+      if (b) b.focus();
+    }
+  });
+
+  /* ---------- home ---------- */
+  function previewCard(r) {
+    var card = el('article', 'card mini');
+    var photo = safePhoto(r.photo);
+    if (photo) {
+      var img = el('img', 'photo');
+      img.src = photo; img.alt = 'Photo of ' + clean(r.name); img.loading = 'lazy';
+      card.appendChild(img);
+    } else {
+      card.appendChild(el('div', 'avatar ' + avClass(r.name), initials(r.name)));
+    }
+    var body = el('div', 'card-body');
+    var head = el('div', 'card-head');
+    head.appendChild(el('h3', '', clean(r.name) || 'Unnamed'));
+    if (typeof r.age === 'number') head.appendChild(el('span', 'age', 'Age ' + r.age));
+    body.appendChild(head);
+    var sn = schoolName(r.school);
+    if (sn) body.appendChild(el('p', 'school-line', sn));
+    var areas = areasOf(r);
+    if (areas.length) {
+      var pills = el('div', 'pills');
+      areas.slice(0, 2).forEach(function (a) { pills.appendChild(el('span', 'pill', a)); });
+      if (areas.length > 2) pills.appendChild(el('span', 'pill', '+' + (areas.length - 2) + ' more'));
+      body.appendChild(pills);
+    }
+    var facts = [];
+    if (clean(r.ages)) facts.push(['Ages', clean(r.ages)]);
+    if (clean(r.rate)) facts.push(['Rate', clean(r.rate)]);
+    if (facts.length) {
+      var fl = el('dl', 'facts');
+      facts.forEach(function (f) { fl.appendChild(el('dt', '', f[0])); fl.appendChild(el('dd', '', f[1])); });
+      body.appendChild(fl);
+    }
+    var badges = [];
+    if (r.drivesKids === true) badges.push('Will drive the kids');
+    if (/\bcpr\b/i.test(clean(r.credentials))) badges.push('CPR');
+    if (badges.length) {
+      var bw = el('div', 'pills');
+      badges.forEach(function (b) { bw.appendChild(el('span', 'badge', b)); });
+      body.appendChild(bw);
+    }
+    if (sn) {
+      var more = el('a', 'more', 'See all at ' + sn);
+      more.href = '#school-' + r.school;
+      body.appendChild(more);
+    }
+    card.appendChild(body);
+    return card;
+  }
+
+  function renderHome() {
+    renderMenus();
+    var n = rows.length;
+    var drive = rows.filter(function (r) { return r.drivesKids === true; }).length;
+    var cpr = rows.filter(function (r) { return /\bcpr\b/i.test(clean(r.credentials)); }).length;
+    var camp = rows.filter(function (r) { return r.camp === true; }).length;
+    var counts = {}, labels = {};
+    rows.forEach(function (r) {
+      areasOf(r).forEach(function (a) {
+        var k = a.toLowerCase();
+        counts[k] = (counts[k] || 0) + 1;
+        if (!labels[k]) labels[k] = a;
+      });
+    });
+    var keys = Object.keys(counts).sort(function (a, b) { return counts[b] - counts[a] || a.localeCompare(b); });
+
+    $('#heroCount').textContent = !db
+      ? (pubStats ? plural(pubStats.sitters, 'sitter', 'sitters') + ' listed' + (schLoaded ? ' across ' + plural(schools.length, 'school', 'schools') : '') + '. Log in to see their profiles.' : 'Loading sitters...')
+      : (sitLoaded
+        ? plural(n, 'sitter', 'sitters') + ' listed' + (schLoaded ? ' across ' + plural(schools.length, 'school', 'schools') : '') + '. Every profile shows areas, ages and rates.'
+        : 'Loading sitters...');
+    var ps = !db && pubStats;
+    $('#tDrive').textContent = ps ? ps.drive : sitLoaded ? drive : '-';
+    $('#tCpr').textContent = ps ? ps.cpr : sitLoaded ? cpr : '-';
+    $('#tCamp').textContent = ps ? ps.camp : sitLoaded ? camp : '-';
+    $('#tAreas').textContent = ps ? ps.areas : sitLoaded ? keys.length : '-';
+
+    var sel = $('#findSchool'), keep = sel.value;
+    sel.textContent = '';
+    schools.forEach(function (s) { var o = el('option', '', s.name); o.value = s.id; sel.appendChild(o); });
+    if (!schools.length) { var none = el('option', '', schLoaded ? 'No schools yet' : 'Loading schools...'); none.value = ''; sel.appendChild(none); }
+    else if (keep && schools.some(function (s) { return s.id === keep; })) sel.value = keep;
+    $('#findBtn').disabled = !schools.length;
+
+    var fc = $('#fromChips');
+    fc.textContent = '';
+    $('#fromRow').hidden = !schools.length;
+    schools.forEach(function (s) { var a = el('a', '', s.name); a.href = '#school-' + s.id; fc.appendChild(a); });
+
+    var mg = $('#meetGrid'), ms = $('#meetStatus');
+    mg.textContent = '';
+    if (!db) { ms.hidden = false; ms.textContent = !pubStats ? 'Loading sitters...' : pubStats.sitters ? 'Log in to meet our sitters.' : 'No sitters are listed yet.'; }
+    else if (!sitLoaded) { ms.hidden = false; ms.textContent = 'Loading sitters...'; }
+    else if (!n) { ms.hidden = false; ms.textContent = 'No sitters are listed yet.'; }
+    else {
+      ms.hidden = true;
+      rows.slice().sort(function (a, b) {
+        var ca = clean(a.credentials) ? 0 : 1, cb = clean(b.credentials) ? 0 : 1;
+        return ca - cb || byLastName(a, b);
+      }).slice(0, 3).forEach(function (r) { mg.appendChild(previewCard(r)); });
+    }
+
+    var at = $('#areaTiles');
+    at.textContent = '';
+    if (!keys.length) at.appendChild(el('p', 'status', sitLoaded ? 'Areas show up here once sitters are listed.' : 'Loading areas...'));
+    keys.slice(0, 8).forEach(function (k) {
+      var t = el('div', 'tile');
+      t.appendChild(el('strong', '', labels[k]));
+      t.appendChild(el('span', '', plural(counts[k], 'sitter', 'sitters')));
+      at.appendChild(t);
+    });
+
+    $('#schoolAdmin').hidden = !(db && isOwner && requests.length);
+    renderRequests();
+  }
+
+  function renderRequests() {
+    var wrap = $('#reqWrap'), list = $('#reqList');
+    list.textContent = '';
+    wrap.hidden = !(isOwner && requests.length);
+    requests.forEach(function (r) {
+      var li = el('li');
+      li.appendChild(el('span', '', r.name));
+      var act = el('div', 'card-actions');
+      var ok = el('button', 'btn small', 'Add school');
+      ok.type = 'button';
+      ok.addEventListener('click', function () { approveRequest(r, ok); });
+      var no = el('button', 'btn ghost small', 'Dismiss');
+      no.type = 'button';
+      no.addEventListener('click', function () { no.disabled = true; db.collection('schoolRequests').doc(r.id).delete().catch(function () { no.disabled = false; }); });
+      act.appendChild(ok); act.appendChild(no);
+      li.appendChild(act);
+      list.appendChild(li);
+    });
+  }
+
+  function approveRequest(r, btn) {
+    var id = slugify(r.name);
+    btn.disabled = true;
+    var p = (!id || schools.some(function (s) { return s.id === id; }))
+      ? Promise.resolve()
+      : db.collection('schools').doc(id).set({ name: r.name, createdAt: Date.now() });
+    p.then(function () { return db.collection('schoolRequests').doc(r.id).delete(); })
+      .catch(function () { btn.disabled = false; });
+  }
+
+  $('#requestForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    if (!db) return;
+    var msg = $('#requestMsg');
+    msg.hidden = false;
+    var name = clean($('#requestName').value).slice(0, 60), id = slugify(name);
+    if (!name || !id) { msg.textContent = 'Enter your school name.'; return; }
+    if (schools.some(function (s) { return s.id === id; })) { msg.textContent = 'That school is already on the list. Pick it above.'; return; }
+    var btn = $('#requestBtn');
+    btn.disabled = true;
+    var p = isOwner
+      ? db.collection('schools').doc(id).set({ name: name, createdAt: Date.now() })
+      : db.collection('schoolRequests').doc(uid).set({ name: name, createdAt: Date.now() });
+    p.then(function () {
+      $('#requestName').value = '';
+      msg.textContent = isOwner ? 'School added.' : 'Thanks. The page owner will review your request and add your school.';
+    }).catch(function (err) {
+      msg.textContent = err && err.code === '42501'
+        ? 'That request was not allowed. Log in and try again.'
+        : 'That could not be sent. Try again.';
+    }).then(function () { btn.disabled = false; });
+  });
+
+  function removeSchool(s, btn) {
+    if (confirmSchool !== s.id) {
+      confirmSchool = s.id;
+      clearTimeout(confirmTimer);
+      confirmTimer = setTimeout(function () { confirmSchool = null; render(); }, 4000);
+      render();
+      return;
+    }
+    confirmSchool = null; clearTimeout(confirmTimer);
+    btn.disabled = true;
+    db.collection('schools').doc(s.id).delete().catch(function () { btn.disabled = false; });
+  }
+
+  /* ---------- sitters page ---------- */
+  function schoolRows() {
+    return rows.filter(function (r) { return activeSchool === 'all' || r.school === activeSchool; });
+  }
+  function visibleRows() {
+    var q = query.toLowerCase();
+    return schoolRows().filter(function (r) {
+      var areas = areasOf(r);
+      if (activeArea !== 'all' && !areas.some(function (a) { return a.toLowerCase() === activeArea; })) return false;
+      if (onlyDrives && r.drivesKids !== true) return false;
+      if (!q) return true;
+      return clean(r.name).toLowerCase().indexOf(q) > -1 || areas.some(function (a) { return a.toLowerCase().indexOf(q) > -1; });
+    }).sort(byLastName);
+  }
+
+  function renderSelect() {
+    var sel = $('#schoolSelect');
+    sel.textContent = '';
+    schools.forEach(function (s) { var o = el('option', '', s.name); o.value = s.id; sel.appendChild(o); });
+    if (schools.some(function (s) { return s.id === activeSchool; })) sel.value = activeSchool;
+  }
+
+  function renderChips() {
+    var counts = {}, labels = {};
+    schoolRows().forEach(function (r) {
+      areasOf(r).forEach(function (a) {
+        var k = a.toLowerCase();
+        counts[k] = (counts[k] || 0) + 1;
+        if (!labels[k]) labels[k] = a;
+      });
+    });
+    var keys = Object.keys(counts).sort(function (a, b) { return counts[b] - counts[a] || a.localeCompare(b); });
+    if (activeArea !== 'all' && !counts[activeArea]) activeArea = 'all';
+    var wrap = $('#chips');
+    wrap.textContent = '';
+    if (!keys.length) return;
+    function chip(key, label) {
+      var b = el('button', 'chip', label);
+      b.type = 'button';
+      b.setAttribute('aria-pressed', String(activeArea === key));
+      b.addEventListener('click', function () { activeArea = key; render(); });
+      wrap.appendChild(b);
+    }
+    chip('all', 'All areas');
+    keys.forEach(function (k) { chip(k, labels[k] + ' (' + counts[k] + ')'); });
+    var t = el('button', 'chip', 'Will drive the kids');
+    t.type = 'button';
+    t.setAttribute('aria-pressed', String(onlyDrives));
+    t.addEventListener('click', function () { onlyDrives = !onlyDrives; render(); });
+    wrap.appendChild(t);
+  }
+
+  function isMine(r) {
+    if (!uid || !r) return false;
+    if (r.id === uid || r.userId === uid) return true;
+    var e = clean(r.email).toLowerCase();
+    return !!e && !!userEmail && e === userEmail.toLowerCase();
+  }
+  /* Edit: only on your own profile. Remove: only the site owner. */
+  function ownerActions(r, noRemove) {
+    var act = el('div', 'card-actions');
+    if (isMine(r)) {
+      var edit = el('button', 'btn ghost small', 'Edit');
+      edit.type = 'button';
+      edit.addEventListener('click', function () { openForm(r); });
+      act.appendChild(edit);
+    }
+    if (isOwner && !noRemove) {
+      var del = el('button', 'btn ghost small danger', 'Remove');
+      del.type = 'button';
+      del.addEventListener('click', function () { removeRow(r); });
+      act.appendChild(del);
+    }
+    return act;
+  }
+  function photoEl(r) {
+    var photo = safePhoto(r.photo);
+    if (photo) {
+      var img = el('img', 'photo');
+      img.src = photo; img.alt = 'Photo of ' + clean(r.name); img.loading = 'lazy';
+      return img;
+    }
+    return el('div', 'avatar ' + avClass(r.name), initials(r.name));
+  }
+  function renderCard(r) {
+    var card = el('article', 'card clickable');
+    card.addEventListener('click', function (e) {
+      if (e.target.closest('a, button')) return;
+      location.hash = '#sitter-' + r.id;
+    });
+    card.appendChild(photoEl(r));
+    var body = el('div', 'card-body');
+    var head = el('div', 'card-head');
+    var h = el('h3');
+    var nl = el('a', 'name-link', clean(r.name) || 'Unnamed');
+    nl.href = '#sitter-' + r.id;
+    h.appendChild(nl);
+    head.appendChild(h);
+    if (typeof r.age === 'number') head.appendChild(el('span', 'age', 'Age ' + r.age));
+    body.appendChild(head);
+    var sn = schoolName(r.school);
+    if (sn) body.appendChild(el('p', 'school-line', sn));
+    var facts = [];
+    if (clean(r.gradYear)) facts.push(['Class of', clean(r.gradYear)]);
+    if (typeof r.drives === 'boolean') facts.push(['Drives', r.drives ? (r.drivesKids === true ? 'Yes, will drive the kids' : 'Yes') : 'No']);
+    if (facts.length) {
+      var fl = el('dl', 'facts');
+      facts.forEach(function (f) { fl.appendChild(el('dt', '', f[0])); fl.appendChild(el('dd', '', f[1])); });
+      body.appendChild(fl);
+    }
+    [['Credentials', r.credentials], ['Extra skills', r.skills]].forEach(function (x) {
+      if (!clean(x[1])) return;
+      var sec = el('div');
+      sec.appendChild(el('p', 'label', x[0]));
+      sec.appendChild(el('p', 'about', clean(x[1])));
+      body.appendChild(sec);
+    });
+    var more = el('a', 'view-link', 'View full profile');
+    more.href = '#sitter-' + r.id;
+    body.appendChild(more);
+    if (isOwner || isMine(r)) body.appendChild(ownerActions(r));
+    card.appendChild(body);
+    return card;
+  }
+
+  function renderSignin() {
+    var signed = !!(db && uid);
+    var mineRow = null;
+    rows.forEach(function (r) { if (!mineRow && isMine(r)) mineRow = r; });
+    $('#logInBtn').hidden = signed;
+    $('#signUpBtn').hidden = signed;
+    $('#myBtn').hidden = !signed || (userRole === 'client' && !mineRow && !isOwner);
+    $('#logOutBtn').hidden = !signed;
+    var href = '#sitter-' + (mineRow ? mineRow.id : 'none');
+    $('#myBtn').href = href;
+    $('#siMy').href = '#me';
+    $('#siIn').hidden = !signed;
+    $('#siOutBox').hidden = signed;
+    var t = $('#siTitle'), x = $('#siText');
+    if (signed) {
+      t.textContent = 'You are logged in';
+      x.textContent = isOwner ? 'You are logged in as the site owner, so you can edit and remove sitters and manage schools.' : 'You are logged in' + (userEmail ? ' as ' + userEmail : '') + '.';
+      return;
+    }
+    var up = authMode === 'signup';
+    t.textContent = up ? 'Create your account' : 'Log in to Saints Care';
+    x.textContent = up ? 'Sign up with Google, or use your email and a password.' : 'Welcome back. Log in with Google or with your email and password.';
+    $('#siSubmit').textContent = up ? 'Sign up' : 'Log in';
+    $('#siPass').autocomplete = up ? 'new-password' : 'current-password';
+    $('#siSwap').textContent = up ? 'Already have an account? Log in' : 'New here? Sign up';
+    $('#siSwap').href = up ? '#login' : '#signup';
+    $('#siForgot').hidden = up;
+  }
+
+  /* ---------- availability calendar ---------- */
+  var avail = {}, calMonth = null, selDay = '', selSlots = {}, calBusy = false, reqOpen = false, notifOpen = false, ownerManage = false;
+  var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  var H0 = 6, H1 = 22; /* first slot 6 AM, last slot 10 PM to 11 PM */
+  var GROUPS = [['Morning', 6, 11], ['Afternoon', 12, 16], ['Evening', 17, 20], ['Night', 21, 22]];
+  function hourLabel(h) { return (h % 12 === 0 ? 12 : h % 12) + ' ' + (h < 12 ? 'AM' : 'PM'); }
+  function pad2(n) { return (n < 10 ? '0' : '') + n; }
+  function ymd(y, m, d) { return y + '-' + pad2(m + 1) + '-' + pad2(d); }
+  function todayStr() { var n = new Date(); return ymd(n.getFullYear(), n.getMonth(), n.getDate()); }
+  function prettyDay(str) { var p = str.split('-'); return MONTHS[+p[1] - 1] + ' ' + (+p[2]) + ', ' + p[0]; }
+  function eachHour(fn) { for (var h = H0; h <= H1; h++) fn(h); }
+  var availRows = [], availFor = '';
+  function loadAvail(id) {
+    availFor = id || '';
+    if (!sb || !id || id === 'none') { availRows = []; return; }
+    sb.from('availability').select('*').eq('sitter_id', id).then(function (res) {
+      if (availFor !== id) return;
+      availRows = (res && res.data) || [];
+      render();
+    });
+  }
+  /* day -> { hour -> {status, by} } */
+  function availMap(sid) {
+    var m = {};
+    availRows.forEach(function (x) {
+      var day = String(x.day).slice(0, 10);
+      (m[day] = m[day] || {})[x.hour] = { status: x.status, by: x.booked_by, name: x.client_name || '', contact: x.client_contact || '', note: x.note || '', address: x.client_address || '', phone: x.client_phone || '', email: x.client_email || '', kids: x.client_kids || '' };
+    });
+    return m;
+  }
+  function availWrite(p) {
+    calBusy = true;
+    return p.then(function () { selSlots = {}; }).catch(function () {
+      var e = $('#calErr');
+      if (e) { e.hidden = false; e.textContent = 'That did not work. The hours may already be taken. Try again.'; }
+    }).then(function () { calBusy = false; render(); });
+  }
+  /* status: 'booked' | 'unavailable' | null (clear) for each hour in hours */
+  function setSlots(sid, day, hours, status, extra) {
+    var del = sb.from('availability').delete().eq('sitter_id', sid).eq('day', day).in('hour', hours);
+    return del.then(function (res) {
+      if (res && res.error) throw res.error;
+      if (!status || !hours.length) return { error: null };
+      return sb.from('availability').insert(hours.map(function (h) { var row = { sitter_id: sid, day: day, hour: h, status: status, booked_by: uid }; if (extra) for (var k in extra) row[k] = extra[k]; return row; }));
+    }).then(function (res) {
+      if (res && res.error) throw res.error;
+      loadAvail(sid);
+    });
+  }
+  /* sitter confirms requested hours: they become booked, the client stays attached */
+  function confirmSlots(sid, day, hours) {
+    return sb.from('availability').update({ status: 'booked' }).eq('sitter_id', sid).eq('day', day).in('hour', hours).eq('status', 'requested').then(function (res) {
+      if (res && res.error) throw res.error;
+      loadAvail(sid);
+    });
+  }
+  function dayInfo(day) {
+    var hrs = avail[day] || {}, b = 0, u = 0, mine = 0, total = H1 - H0 + 1;
+    eachHour(function (h) {
+      var a = hrs[h];
+      if (!a) return;
+      if (a.status === 'booked' || a.status === 'requested') { b++; if (a.by === uid) mine++; } else u++;
+    });
+    return { b: b, u: u, mine: mine, open: total - b - u, total: total };
+  }
+  function renderCalendar(r, canManage, readonly) {
+    avail = availMap(r.id);
+    var wrap = el('div', 'profile-sec');
+    wrap.appendChild(el('p', 'label', 'Availability'));
+    var cal = el('div', 'cal');
+    var now = new Date();
+    if (!calMonth) calMonth = { y: now.getFullYear(), m: now.getMonth() };
+    var head = el('div', 'cal-head');
+    var prev = el('button', 'btn ghost', '‹'); prev.type = 'button'; prev.setAttribute('aria-label', 'Previous month');
+    var next = el('button', 'btn ghost', '›'); next.type = 'button'; next.setAttribute('aria-label', 'Next month');
+    prev.addEventListener('click', function () { calMonth = { y: calMonth.m === 0 ? calMonth.y - 1 : calMonth.y, m: (calMonth.m + 11) % 12 }; selDay = ''; selSlots = {}; render(); });
+    next.addEventListener('click', function () { calMonth = { y: calMonth.m === 11 ? calMonth.y + 1 : calMonth.y, m: (calMonth.m + 1) % 12 }; selDay = ''; selSlots = {}; render(); });
+    head.appendChild(prev);
+    head.appendChild(el('strong', '', MONTHS[calMonth.m] + ' ' + calMonth.y));
+    head.appendChild(next);
+    cal.appendChild(head);
+    var grid = el('div', 'cal-grid');
+    ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].forEach(function (d) { grid.appendChild(el('div', 'cal-dow', d)); });
+    var first = new Date(calMonth.y, calMonth.m, 1).getDay();
+    var days = new Date(calMonth.y, calMonth.m + 1, 0).getDate();
+    var today = todayStr();
+    for (var i = 0; i < first; i++) grid.appendChild(el('div', 'cal-day blank'));
+    for (var d = 1; d <= days; d++) {
+      (function (d) {
+        var key = ymd(calMonth.y, calMonth.m, d), inf = dayInfo(key);
+        var st = '', label = 'Open';
+        if (inf.u === inf.total) { st = 'unavailable'; label = 'Unavailable'; }
+        else if (inf.b + inf.u === inf.total && inf.b > 0) { st = 'booked'; label = 'Fully booked'; }
+        else if (inf.b + inf.u > 0) { st = 'partial'; label = inf.open + (inf.open === 1 ? ' hr open' : ' hrs open'); }
+        var hasReq = false; eachHour(function (h) { if (avail[key] && avail[key][h] && avail[key][h].status === 'requested') hasReq = true; });
+        var b = el('button', 'cal-day' + (hasReq ? ' pending' : '') + (key < today ? ' past' : '') + (key === today ? ' today' : '') + (st ? ' ' + st : '') + (key === selDay ? ' sel' : ''));
+        b.type = 'button';
+        if (st === 'partial') { var bar = el('span', 'bar'); bar.style.height = Math.round(((inf.b + inf.u) / inf.total) * 100) + '%'; b.appendChild(bar); }
+        b.appendChild(el('span', 'n', String(d)));
+        b.appendChild(el('span', 't', label));
+        b.setAttribute('aria-label', prettyDay(key) + ': ' + label);
+        b.addEventListener('click', function () { selDay = key === selDay ? '' : key; selSlots = {}; render(); });
+        grid.appendChild(b);
+      })(d);
+    }
+    cal.appendChild(grid);
+    var lg = el('div', 'cal-legend');
+    [['', 'Open'], ['p', 'Partly booked'], ['r', 'Requested'], ['b', 'Fully booked'], ['u', 'Unavailable']].forEach(function (x) {
+      var s = el('span'); s.appendChild(el('i', x[0])); s.appendChild(document.createTextNode(x[1])); lg.appendChild(s);
+    });
+    cal.appendChild(lg);
+
+    if (selDay) cal.appendChild(renderDayPanel(r, canManage, today, readonly));
+    wrap.appendChild(cal);
+    return wrap;
+  }
+  function renderDayPanel(r, canManage, today, readonly) {
+    var day = selDay, hrs = avail[day] || {}, past = day < today, sid = r.id;
+    var panel = el('div', 'cal-panel');
+    panel.appendChild(el('h3', '', prettyDay(day)));
+    panel.appendChild(el('p', 'about', readonly ? 'This is what clients see for this day. Change your hours on My profile.' : past ? 'This day has passed.' : (canManage ? 'Tap hours to select them, then choose what to do.' : 'Tap open hours to select them, then book them.')));
+    GROUPS.forEach(function (g) {
+      var box = el('div', 'slot-group');
+      box.appendChild(el('p', 'label', g[0]));
+      var row = el('div', 'slots');
+      for (var h = g[1]; h <= g[2]; h++) {
+        (function (h) {
+          var a = hrs[h], isSel = !!selSlots[h];
+          var cls = 'slot' + (a ? ' ' + a.status : '') + (a && a.by === uid && a.status !== 'unavailable' ? ' mine' : '') + (isSel ? ' sel' : '');
+          var b = el('button', cls, hourLabel(h));
+          b.type = 'button';
+          b.setAttribute('aria-pressed', String(isSel));
+          b.setAttribute('aria-label', hourLabel(h) + ' to ' + hourLabel(h + 1) + ': ' + (a ? a.status : 'open'));
+          var clickable = !readonly && !past && (canManage || !a || (a.status !== 'unavailable' && a.by === uid));
+          b.disabled = !clickable;
+          b.addEventListener('click', function () { if (selSlots[h]) delete selSlots[h]; else selSlots[h] = true; render(); });
+          row.appendChild(b);
+        })(h);
+      }
+      box.appendChild(row);
+      panel.appendChild(box);
+    });
+    var err = el('p', 'error', ''); err.id = 'calErr'; err.hidden = true; err.setAttribute('role', 'alert');
+    var chosen = Object.keys(selSlots).map(Number).sort(function (a, b) { return a - b; });
+    var isHeld = function (h) { return hrs[h] && (hrs[h].status === 'booked' || hrs[h].status === 'requested'); };
+    var nBooked = chosen.filter(function (h) { return hrs[h] && hrs[h].status === 'booked'; }).length;
+    var nReq = chosen.filter(function (h) { return hrs[h] && hrs[h].status === 'requested'; }).length;
+    var nOpen = chosen.filter(function (h) { return !hrs[h]; }).length;
+    var nMine = chosen.filter(function (h) { return isHeld(h) && hrs[h].by === uid; }).length;
+    var acts = el('div', 'panel-actions');
+    function btn(label, cls, fn) {
+      var x = el('button', cls, label); x.type = 'button'; x.disabled = calBusy; x.addEventListener('click', fn); acts.appendChild(x); return x;
+    }
+    var cancelIt = function (what) {
+      askConfirm('Cancel', 'Cancel ' + what + ' on ' + prettyDay(day) + '? Those hours open up again.', 'Cancel it', function () {
+        var hs = chosen.filter(function (h) { return isHeld(h) && (canManage || hrs[h].by === uid); });
+        return setSlots(sid, day, hs, null).then(function () { selSlots = {}; });
+      });
+    };
+    var allHours = []; eachHour(function (h) { allHours.push(h); });
+    if (!past && !readonly) {
+      btn('Select all open hours', 'btn ghost small', function () { eachHour(function (h) { if (!hrs[h]) selSlots[h] = true; }); render(); });
+      if (chosen.length) btn('Clear selection', 'btn ghost small', function () { selSlots = {}; reqOpen = false; render(); });
+      if (canManage) {
+        var dayOff = allHours.every(function (h) { return hrs[h] && hrs[h].status === 'unavailable'; });
+        var nHeld = allHours.filter(isHeld).length;
+        if (!dayOff && !nHeld) btn('Whole day unavailable', 'btn ghost small', function () { availWrite(setSlots(sid, day, allHours, 'unavailable')); });
+        if (dayOff) btn('Whole day available again', 'btn ghost small', function () { availWrite(setSlots(sid, day, allHours, null)); });
+      }
+      if (canManage && chosen.length) {
+        if (nReq) {
+          var reqHrs = chosen.filter(function (h) { return hrs[h] && hrs[h].status === 'requested'; });
+          btn('Confirm booking', 'btn small', function () { availWrite(confirmSlots(sid, day, reqHrs)); });
+          btn('Decline request', 'btn danger-fill small', function () { availWrite(setSlots(sid, day, reqHrs, null)); });
+        }
+        btn('Mark unavailable', 'btn ghost small', function () { availWrite(setSlots(sid, day, chosen, 'unavailable')); });
+        btn('Mark available', 'btn ghost small', function () { availWrite(setSlots(sid, day, chosen, null)); });
+        if (nBooked) btn('Cancel booking', 'btn danger-fill small', function () { cancelIt(plural(nBooked, 'booked hour', 'booked hours')); });
+      } else if (!canManage && chosen.length) {
+        if (nOpen === chosen.length && !reqOpen) btn('Request ' + plural(nOpen, 'hour', 'hours'), 'btn small', function () { reqOpen = true; render(); });
+        else if (nMine === chosen.length) btn('Cancel my request', 'btn danger-fill small', function () { cancelIt('your ' + plural(nMine, 'hour', 'hours')); });
+      }
+    }
+    if (acts.childNodes.length) panel.appendChild(acts);
+    if (!canManage && !past && !readonly && reqOpen && chosen.length && nOpen === chosen.length) {
+      var f = el('form', 'req-form'); f.noValidate = true;
+      function fld(id, label, type, ph, area) {
+        var d = el('div', 'field'), l = el('label', '', label); l.setAttribute('for', id);
+        var i = area ? el('textarea') : el('input'); i.id = id; if (area) i.rows = 3; else i.type = type; i.placeholder = ph || ''; i.maxLength = area ? 400 : 120;
+        d.appendChild(l); d.appendChild(i); f.appendChild(d); return i;
+      }
+      var inName = fld('rqName', 'Your name', 'text', 'Parent or guardian name');
+      var inAddr = fld('rqAddress', 'Address', 'text', 'Street, city and any gate or door details');
+      var inPhone = fld('rqPhone', 'Phone number', 'tel', 'Best number for the sitter to reach you');
+      var inEmail = fld('rqEmail', 'Email (optional)', 'email', 'name@example.com');
+      var inKids = fld('rqKids', 'Children (names and ages)', 'text', 'For example: Maya, 6 and Eli, 3', true);
+      var inNote = fld('rqNote', 'Anything else the sitter should know (optional)', 'text', 'Allergies, bedtime, house rules, emergency contact, pets', true);
+      var fe = el('p', 'error', ''); fe.hidden = true;
+      var go = el('button', 'btn gold small', 'Send request for ' + plural(chosen.length, 'hour', 'hours')); go.type = 'submit';
+      var x = el('button', 'btn ghost small', 'Never mind'); x.type = 'button';
+      x.addEventListener('click', function () { reqOpen = false; render(); });
+      var row2 = el('div', 'panel-actions'); row2.appendChild(go); row2.appendChild(x);
+      f.appendChild(fe); f.appendChild(row2);
+      f.addEventListener('submit', function (e) {
+        e.preventDefault();
+        var nm = clean(inName.value), ad = clean(inAddr.value), ph = clean(inPhone.value), em = clean(inEmail.value), kd = clean(inKids.value);
+        if (!nm || !ad || !ph || !kd) { fe.hidden = false; fe.textContent = 'Add your name, address, phone number, and your children\'s names and ages so the sitter can prepare.'; return; }
+        if (em && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) { fe.hidden = false; fe.textContent = 'That email address does not look right.'; return; }
+        reqOpen = false;
+        availWrite(setSlots(sid, day, chosen, 'requested', { client_name: nm.slice(0, 60), client_contact: (ph + (em ? ' / ' + em : '')).slice(0, 120), client_address: ad.slice(0, 160), client_phone: ph.slice(0, 30), client_email: em.slice(0, 80), client_kids: kd.slice(0, 300), note: clean(inNote.value).slice(0, 400) }));
+      });
+      panel.appendChild(f);
+    }
+    if (!canManage && !past && chosen.length && nOpen !== chosen.length && nMine !== chosen.length) panel.appendChild(el('p', 'about', 'Pick only open hours to request, or only your own hours to cancel.'));
+    if (!canManage && !past && !readonly) panel.appendChild(el('p', 'note', 'A request holds the hours until the sitter confirms or declines it. Hours marked Requested are waiting on the sitter.'));
+    panel.appendChild(err);
+    return panel;
+  }
+
+  /* group requested hours into runs: [{day, from, to, name, contact, note, hours[]}] */
+  function requestGroups() {
+    var out = [], m = availMap();
+    Object.keys(m).sort().forEach(function (day) {
+      var by = {};
+      Object.keys(m[day]).map(Number).sort(function (a, b) { return a - b; }).forEach(function (h) {
+        var a = m[day][h]; if (a.status === 'unavailable' || (a.status === 'booked' && a.by === uid)) return;
+        var key = a.status + '|' + a.by + '|' + a.name + '|' + a.contact + '|' + a.note + '|' + a.address + '|' + a.phone + '|' + a.email + '|' + a.kids;
+        var list = by[key] = by[key] || [];
+        var last = list[list.length - 1];
+        if (last && last.hours[last.hours.length - 1] === h - 1) last.hours.push(h);
+        else list.push({ day: day, hours: [h], status: a.status, name: a.name, contact: a.contact, note: a.note, address: a.address, phone: a.phone, email: a.email, kids: a.kids });
+      });
+      Object.keys(by).forEach(function (k) { by[k].forEach(function (g) { out.push(g); }); });
+    });
+    return out;
+  }
+  function pendingCount() {
+    var today = todayStr();
+    return requestGroups().filter(function (g) { return g.status === 'requested' && g.day >= today; }).length;
+  }
+  function renderBookingRequests(r) {
+    var sec = el('div', 'profile-sec notif-panel');
+    sec.id = 'notifPanel';
+    sec.appendChild(el('p', 'label', 'Notifications: bookings from clients'));
+    var today = todayStr();
+    var groups = requestGroups().filter(function (g) { return g.day >= today; });
+    if (!groups.length) { sec.appendChild(el('p', 'about', 'No bookings yet. When a client asks to book hours with you, it shows up here and you can confirm or decline it.')); return sec; }
+    var list = el('div', 'req-list');
+    groups.forEach(function (g) {
+      var pending = g.status === 'requested';
+      var c = el('div', 'req' + (pending ? ' new' : ''));
+      var top = el('p', 'when', prettyDay(g.day) + ', ' + hourLabel(g.hours[0]) + ' to ' + hourLabel(g.hours[g.hours.length - 1] + 1));
+      c.appendChild(top);
+      c.appendChild(el('p', 'badge-line', pending ? 'Waiting for your answer' : 'Confirmed'));
+      c.appendChild(el('p', '', g.name || 'A client'));
+      var det = [['Address', g.address], ['Phone', g.phone || g.contact], ['Email', g.email], ['Children', g.kids], ['Important info', g.note]];
+      det.forEach(function (d) { if (clean(d[1])) { var line = el('p', 'about'); line.appendChild(el('strong', '', d[0] + ': ')); line.appendChild(document.createTextNode(clean(d[1]))); c.appendChild(line); } });
+      var acts = el('div', 'panel-actions');
+      if (pending) {
+        var ok = el('button', 'btn small', 'Confirm booking'); ok.type = 'button'; ok.disabled = calBusy;
+        ok.addEventListener('click', function () { availWrite(confirmSlots(r.id, g.day, g.hours)); });
+        acts.appendChild(ok);
+      }
+      var no = el('button', 'btn danger-fill small', pending ? 'Decline booking' : 'Cancel booking'); no.type = 'button'; no.disabled = calBusy;
+      no.addEventListener('click', function () {
+        askConfirm(pending ? 'Decline booking' : 'Cancel booking', (pending ? 'Decline ' : 'Cancel ') + (g.name || 'this') + ' booking on ' + prettyDay(g.day) + '? The hours open up again.', pending ? 'Decline' : 'Cancel booking', function () {
+          return setSlots(r.id, g.day, g.hours, null);
+        });
+      });
+      acts.appendChild(no); c.appendChild(acts); list.appendChild(c);
+    });
+    sec.appendChild(list);
+    return sec;
+  }
+
+  /* ---------- My profile (private page for the sitter) ---------- */
+  function renderMe() {
+    var box = $('#meBox'), st = $('#meStatus');
+    box.textContent = '';
+    st.hidden = true;
+    if (!onMePage) return;
+    if (!db) { st.hidden = false; st.textContent = 'Log in to manage your profile.'; return; }
+    if (!sitLoaded) { st.hidden = false; st.textContent = loadErr ? 'Could not load your profile (' + loadErr + '). Reload the page to try again.' : 'Loading your profile...'; return; }
+    var r = null;
+    rows.forEach(function (x) { if (!r && isMine(x)) r = x; });
+    if (!r) {
+      st.hidden = false;
+      st.textContent = userRole === 'client' && !isOwner
+        ? 'You are signed up as a client, so you do not have a sitter profile.'
+        : 'Welcome! You do not have a sitter profile yet. Create yours to appear in the sitter list and take bookings.';
+      if (userRole !== 'client' || isOwner) {
+        var mk = el('button', 'btn', 'Create my sitter profile');
+        mk.type = 'button';
+        mk.addEventListener('click', function () { openForm(null); });
+        box.appendChild(mk);
+      }
+      if (typeof logOut === 'function') {
+        var lo0 = el('button', 'btn ghost', 'Log out');
+        lo0.type = 'button';
+        lo0.addEventListener('click', logOut);
+        box.appendChild(lo0);
+      }
+      return;
+    }
+    if (typeof loadAvail === 'function' && availFor !== r.id) { avail = {}; selDay = ''; loadAvail(r.id); }
+    var art = el('article', 'profile');
+    var head = el('div', 'profile-head');
+    head.appendChild(photoEl(r));
+    var who = el('div');
+    who.appendChild(el('p', 'label', 'My profile'));
+    who.appendChild(el('h1', '', clean(r.name) || 'Unnamed'));
+    who.appendChild(el('p', '', 'Only you see this page. Anything you change here shows on the page clients see, right away.'));
+    head.appendChild(who);
+    art.appendChild(head);
+    if (!clean(r.school) || !areasOf(r).length || typeof r.age !== 'number') {
+      var fin = el('div', 'notice');
+      fin.style.cssText = 'border:1px solid var(--line);background:var(--card,#fff);border-radius:14px;padding:16px;margin:16px 0';
+      fin.appendChild(el('strong', '', 'Finish setting up your sitter profile'));
+      fin.appendChild(el('p', '', 'Choose your school and grad year, add your age, whether you drive, and where you will babysit. You will show up in the sitter list once your school is set.'));
+      var fb = el('button', 'btn', 'Finish my profile');
+      fb.type = 'button';
+      fb.addEventListener('click', function () { openForm(r); });
+      fin.appendChild(fb);
+      art.appendChild(fin);
+      if (!autoOpened && $('#overlay').hidden) { autoOpened = true; setTimeout(function () { openForm(r); }, 300); }
+    }
+
+    var acts = el('div', 'card-actions');
+    var ed = el('button', 'btn', 'Edit my profile');
+    ed.type = 'button';
+    ed.addEventListener('click', function () { openForm(r); });
+    acts.appendChild(ed);
+    var pub = el('a', 'btn ghost', 'See what clients see');
+    pub.href = '#sitter-' + r.id;
+    acts.appendChild(pub);
+    if (typeof logOut === 'function') {
+      var lo = el('button', 'btn ghost', 'Log out');
+      lo.type = 'button';
+      lo.addEventListener('click', logOut);
+      acts.appendChild(lo);
+    }
+    var nPend = pendingCount();
+    var bell = el('button', 'btn bell' + (nPend ? ' has-new' : ''));
+    bell.type = 'button'; bell.id = 'notifBtn';
+    bell.setAttribute('aria-expanded', String(notifOpen));
+    bell.setAttribute('aria-label', 'Notifications' + (nPend ? ', ' + nPend + ' waiting' : ''));
+    bell.appendChild(document.createTextNode('\uD83D\uDD14 Notifications'));
+    if (nPend) bell.appendChild(el('span', 'dot', String(nPend)));
+    bell.addEventListener('click', function () { notifOpen = !notifOpen; render(); });
+    acts.insertBefore(bell, acts.firstChild);
+    art.appendChild(acts);
+    if (notifOpen) art.appendChild(renderBookingRequests(r));
+
+    var sec = el('div', 'profile-sec');
+    sec.appendChild(el('p', 'label', 'What clients see'));
+    var fl = el('dl', 'facts');
+    var sn = schoolName(r.school);
+    [['School', sn], ['Age', typeof r.age === 'number' ? String(r.age) : ''], ['Class of', clean(r.gradYear)], ['Rate', clean(r.rate)], ['Ages', clean(r.ages)],
+      ['Areas', areasOf(r).join(', ')], ['Drives', typeof r.drives === 'boolean' ? (r.drives ? 'Yes' : 'No') : ''], ['Will drive the kids', typeof r.drivesKids === 'boolean' ? (r.drivesKids ? 'Yes' : 'No') : ''],
+      ['Credentials', clean(r.credentials)], ['Extra skills', clean(r.skills)], ['Email', clean(r.email)], ['Text', clean(r.phone)], ['Instagram', clean(r.instagram) ? '@' + clean(r.instagram).replace(/^@+/, '') : ''], ['Other contact', clean(r.contact)]
+    ].forEach(function (f) { if (f[1]) { fl.appendChild(el('dt', '', f[0])); fl.appendChild(el('dd', '', f[1])); } });
+    sec.appendChild(fl);
+    art.appendChild(sec);
+
+    var av = el('div', 'profile-sec');
+    av.appendChild(el('p', 'label', 'My availability'));
+    av.appendChild(el('p', 'about', 'Tap a day, then press "Whole day unavailable", or pick hours and press "Mark unavailable". Press "Whole day available again" or "Mark available" when you are free. Requested hours show with a dashed outline. Confirm or decline them here or from the Notifications button above.'));
+    av.appendChild(renderCalendar(r, true, false));
+    art.appendChild(av);
+    box.appendChild(art);
+  }
+
+  function renderProfile() {
+    var box = $('#profile'), st = $('#profileStatus'), back = $('#profileBack');
+    box.textContent = '';
+    st.hidden = true;
+    if (!activeSitter) return;
+    var r = null;
+    rows.forEach(function (x) { if (x.id === activeSitter) r = x; });
+    var sn = r ? schoolName(r.school) : '';
+    back.href = r && r.school ? '#school-' + r.school : '#sitters';
+    back.textContent = '\u2190 ' + (sn ? 'Back to ' + sn : 'All schools');
+    back.parentNode.hidden = !!(r && isMine(r));
+    if (!db) { st.hidden = false; st.textContent = 'Log in to see this profile.'; return; }
+    if (!sitLoaded) { st.hidden = false; st.textContent = loadErr ? 'Could not load this profile (' + loadErr + '). Reload the page to try again.' : 'Loading profile...'; return; }
+    if (!r) {
+      st.hidden = false;
+      st.textContent = activeSitter === 'none' ? 'You do not have a profile on the list yet.' : 'That profile could not be found. It may have been removed.';
+      if (activeSitter === 'none' && uid) {
+        var lo2 = el('button', 'btn ghost', 'Log out');
+        lo2.type = 'button';
+        lo2.addEventListener('click', logOut);
+        box.appendChild(lo2);
+      }
+      return;
+    }
+
+    var art = el('article', 'profile');
+    var head = el('div', 'profile-head');
+    head.appendChild(photoEl(r));
+    var who = el('div');
+    who.appendChild(el('h1', '', clean(r.name) || 'Unnamed'));
+    var line = [];
+    if (typeof r.age === 'number') line.push('Age ' + r.age);
+    if (clean(r.gradYear)) line.push('Class of ' + clean(r.gradYear));
+    if (line.length) who.appendChild(el('p', '', line.join(' \u00b7 ')));
+    if (sn) who.appendChild(el('p', '', sn));
+    head.appendChild(who);
+    art.appendChild(head);
+
+    var cs = el('div', 'profile-sec');
+    cs.appendChild(el('p', 'label', 'Contact'));
+    var cb = el('div', 'contact-box');
+    var any = false;
+    var cl = el('dl', 'facts');
+    function crow(label, node) { any = true; cl.appendChild(el('dt', '', label)); var dd = el('dd'); dd.appendChild(node); cl.appendChild(dd); }
+    if (clean(r.email)) {
+      var ea = el('a', 'contact', clean(r.email));
+      ea.href = 'mailto:' + clean(r.email);
+      crow('Email', ea);
+    }
+    if (clean(r.phone)) {
+      var pa = el('a', 'contact', clean(r.phone));
+      pa.href = 'sms:' + clean(r.phone).replace(/[^0-9+]/g, '');
+      crow('Text', pa);
+    }
+    var ig = clean(r.instagram).replace(/^@+/, '');
+    if (ig && /^[A-Za-z0-9._]{1,40}$/.test(ig)) {
+      var ia = el('a', 'contact', '@' + ig);
+      ia.href = 'https://www.instagram.com/' + ig + '/';
+      ia.target = '_blank'; ia.rel = 'noopener noreferrer';
+      crow('Instagram', ia);
+    }
+    if (clean(r.contact)) crow('Other', el('span', 'contact', clean(r.contact)));
+    if (any) cb.appendChild(cl);
+    else cb.appendChild(el('p', 'about', 'No contact information has been listed for this sitter yet.'));
+    cs.appendChild(cb);
+    art.appendChild(cs);
+
+    var areas = areasOf(r);
+    if (areas.length) {
+      var as = el('div', 'profile-sec');
+      as.appendChild(el('p', 'label', 'Will babysit in'));
+      var pills = el('div', 'pills');
+      areas.forEach(function (a) { pills.appendChild(el('span', 'pill', a)); });
+      as.appendChild(pills);
+      art.appendChild(as);
+    }
+
+    var yn = function (v) { return v === true ? 'Yes' : 'No'; };
+    var facts = [];
+    if (clean(r.rate)) facts.push(['Rate', clean(r.rate)]);
+    if (clean(r.ages)) facts.push(['Ages', clean(r.ages)]);
+    if (typeof r.drives === 'boolean') facts.push(['Drives', yn(r.drives)]);
+    if (typeof r.drivesKids === 'boolean') facts.push(['Will drive the kids', yn(r.drivesKids)]);
+    if (typeof r.camp === 'boolean') facts.push(['School summer camp', yn(r.camp)]);
+    if (facts.length) {
+      var fs = el('div', 'profile-sec');
+      fs.appendChild(el('p', 'label', 'Details'));
+      var fl = el('dl', 'facts');
+      facts.forEach(function (f) { fl.appendChild(el('dt', '', f[0])); fl.appendChild(el('dd', '', f[1])); });
+      fs.appendChild(fl);
+      art.appendChild(fs);
+    }
+    [['Credentials', r.credentials], ['Extra skills', r.skills]].forEach(function (x) {
+      if (!clean(x[1])) return;
+      var sec = el('div', 'profile-sec');
+      sec.appendChild(el('p', 'label', x[0]));
+      sec.appendChild(el('p', 'about', clean(x[1])));
+      art.appendChild(sec);
+    });
+    if (availFor !== r.id) { avail = {}; selDay = ''; loadAvail(r.id); }
+    var mineProfile = isMine(r);
+    var manage = isOwner && !mineProfile && ownerManage;
+    if (isOwner && !mineProfile) {
+      var tg = el('div', 'card-actions');
+      var tb = el('button', 'btn ghost small', manage ? 'Back to client view' : "Manage this sitter's hours (owner)");
+      tb.type = 'button';
+      tb.addEventListener('click', function () { ownerManage = !ownerManage; selSlots = {}; reqOpen = false; render(); });
+      tg.appendChild(tb);
+      art.appendChild(tg);
+    }
+    art.appendChild(renderCalendar(r, manage, mineProfile));
+    if (mineProfile) {
+      var mg = el('div', 'card-actions');
+      var ml = el('a', 'btn', 'Manage my profile');
+      ml.href = '#me';
+      mg.appendChild(ml);
+      art.appendChild(mg);
+    }
+    box.appendChild(art);
+  }
+
+  function renderPicker() {
+    var grid = $('#schoolPick'), st = $('#pickStatus');
+    grid.textContent = '';
+    $('#requestBox').hidden = !(db && (isOwner || uid));
+    $('#requestBtn').textContent = isOwner ? 'Add school' : 'Request my school';
+    $('#requestHelp').textContent = isOwner
+      ? 'Type a school name to add it straight away.' + (requests.length ? ' ' + plural(requests.length, 'request is', 'requests are') + ' waiting on the home page.' : '')
+      : 'Type its name and the page owner will add it. Once it is added, you can pick it when you add yourself.';
+    if (!schLoaded) { st.hidden = false; st.textContent = 'Loading schools...'; return; }
+    if (!schools.length) { st.hidden = false; st.textContent = 'No schools have been added yet.'; return; }
+    st.hidden = true;
+    schools.forEach(function (s) {
+      var a = el('a', 'school-card');
+      a.href = '#school-' + s.id;
+      a.appendChild(el('strong', '', s.name));
+      a.appendChild(el('span', '', !db ? 'Log in to see sitters' : sitLoaded ? plural(countFor(s.id), 'sitter', 'sitters') : 'Loading...'));
+      grid.appendChild(a);
+    });
+  }
+
+  function render() {
+    renderHome();
+    renderPicker();
+    renderProfile();
+    renderMe();
+    renderSignin();
+
+    var join = $('#joinBtn');
+    var mine = !isOwner && !!uid && rows.some(function (r) { return r.id === uid; });
+    join.hidden = true; /* add-a-sitter buttons are switched off */
+    $('#heroJoin').hidden = join.hidden;
+    $('#ctaJoin').hidden = join.hidden;
+
+    if (schLoaded && activeSchool !== 'all' && !schoolName(activeSchool)) { location.hash = '#sitters'; return; }
+    renderSelect();
+    $('#pageTitle').textContent = activeSchool === 'all' ? 'All sitters' : 'Sitters at ' + schoolName(activeSchool);
+    renderChips();
+
+    var status = $('#status'), grid = $('#grid'), empty = $('#empty');
+    grid.textContent = '';
+    empty.hidden = true; empty.textContent = '';
+    if (!db) {
+      status.hidden = false;
+      status.textContent = 'Log in to see the sitter list.';
+      $('#count').textContent = '';
+      return;
+    }
+    if (!sitLoaded) { status.hidden = false; status.textContent = 'Loading sitters...'; return; }
+    status.hidden = true;
+
+    var scoped = schoolRows();
+    var list = visibleRows();
+    $('#count').textContent = scoped.length ? plural(list.length, 'sitter', 'sitters') + (list.length !== scoped.length ? ' of ' + scoped.length : '') : '';
+    list.forEach(function (r) { grid.appendChild(renderCard(r)); });
+
+    if (!scoped.length) {
+      empty.hidden = false;
+      empty.appendChild(el('h2', '', activeSchool === 'all' ? 'No sitters listed yet' : 'No sitters at ' + schoolName(activeSchool) + ' yet'));
+      empty.appendChild(el('p', '', 'Check back soon. New sitters are added to the list over time.'));
+      if (!join.hidden) {
+        var b = el('button', 'btn', isOwner ? 'Add a sitter' : 'Create my sitter profile');
+        b.type = 'button';
+        b.addEventListener('click', function () { openForm(null); });
+        empty.appendChild(b);
+      }
+    } else if (!list.length) {
+      empty.hidden = false;
+      empty.appendChild(el('h2', '', 'No one matches that'));
+      empty.appendChild(el('p', '', 'Try a different area or clear the search.'));
+    }
+  }
+
+  /* ---------- form ---------- */
+  var ed = { img: null, rot: 0, zoom: 1, px: 0, py: 0, dirty: false, drag: null };
+  function edDims() {
+    var odd = ed.rot % 2 === 1;
+    return { w: odd ? ed.img.height : ed.img.width, h: odd ? ed.img.width : ed.img.height };
+  }
+  function edClamp() {
+    if (!ed.img) return;
+    var d = edDims(), m = Math.min(d.w, d.h);
+    var mx = Math.max(0, (d.w / m) * ed.zoom / 2 - 0.5), my = Math.max(0, (d.h / m) * ed.zoom / 2 - 0.5);
+    ed.px = Math.max(-mx, Math.min(mx, ed.px));
+    ed.py = Math.max(-my, Math.min(my, ed.py));
+  }
+  function edDraw(ctx, size) {
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, size, size);
+    if (!ed.img) return;
+    var d = edDims(), sc = (size / Math.min(d.w, d.h)) * ed.zoom;
+    ctx.save();
+    ctx.translate(size / 2 + ed.px * size, size / 2 + ed.py * size);
+    ctx.rotate(ed.rot * Math.PI / 2);
+    ctx.scale(sc, sc);
+    ctx.drawImage(ed.img, -ed.img.width / 2, -ed.img.height / 2);
+    ctx.restore();
+  }
+  function edRender() {
+    var cv = $('#photoCanvas');
+    edClamp();
+    edDraw(cv.getContext('2d'), cv.width);
+  }
+  function edUse(img, dirty) {
+    ed.img = img; ed.rot = 0; ed.zoom = 1; ed.px = 0; ed.py = 0; ed.dirty = dirty;
+    $('#photoZoom').value = 1;
+    $('#photoEditor').hidden = false;
+    edRender();
+  }
+  function setPreview(src) {
+    ed.img = null; ed.dirty = false; ed.drag = null;
+    $('#photoEditor').hidden = true;
+    if (!src) return;
+    var img = new Image();
+    img.onload = function () { edUse(img, false); };
+    img.src = src;
+  }
+  function currentPhoto() {
+    if (!ed.img) return editingPhoto;
+    if (!ed.dirty) return editingPhoto;
+    var c = document.createElement('canvas');
+    c.width = 320; c.height = 320;
+    edDraw(c.getContext('2d'), 320);
+    return c.toDataURL('image/jpeg', 0.82);
+  }
+  function showError(msg) {
+    var e = $('#formError');
+    e.hidden = !msg; e.textContent = msg || '';
+  }
+  function openForm(r) {
+    pendingPhoto = null; clearedPhoto = false; showError('');
+    var existing = r;
+    if (!existing && !isOwner) existing = rows.filter(function (x) { return x.id === uid; })[0] || null;
+    if (existing) { editingId = existing.id; editingPhoto = safePhoto(existing.photo); }
+    else { editingId = isOwner ? db.collection('sitters').doc().id : uid; editingPhoto = ''; }
+    r = existing;
+
+    var sel = $('#fSchool');
+    sel.textContent = '';
+    var ph = el('option', '', 'Choose your school'); ph.value = ''; sel.appendChild(ph);
+    schools.forEach(function (s) { var o = el('option', '', s.name); o.value = s.id; sel.appendChild(o); });
+    var pick = r && r.school ? r.school : '';
+    sel.value = pick;
+
+    $('#dlgTitle').textContent = r ? (clean(r.school) ? 'Edit profile' : 'Finish my profile') : (isOwner ? 'Add a sitter' : 'Create my sitter profile');
+    $('#fName').value = r ? clean(r.name) : '';
+    $('#fAge').value = r && typeof r.age === 'number' ? r.age : '';
+    $('#fGrad').value = r ? clean(r.gradYear) : '';
+    $('#fAreas').value = r ? areasOf(r).join(', ') : '';
+    $('#fAges').value = r ? clean(r.ages) : '';
+    $('#fRate').value = r ? clean(r.rate) : '';
+    $('#fDrives').checked = !!(r && r.drives);
+    $('#fDrivesKids').checked = !!(r && r.drivesKids);
+    $('#fCamp').checked = !!(r && r.camp);
+    $('#fCreds').value = r ? clean(r.credentials) : '';
+    $('#fSkills').value = r ? clean(r.skills) : '';
+    $('#fContact').value = r ? clean(r.contact) : '';
+    $('#fEmail').value = r ? clean(r.email) : '';
+    $('#fPhone').value = r ? clean(r.phone) : '';
+    $('#fInsta').value = r ? clean(r.instagram) : '';
+    $('#fPhoto').value = '';
+    setPreview(editingPhoto);
+    $('#overlay').hidden = false;
+    $('#fName').focus();
+  }
+  function closeForm() { $('#overlay').hidden = true; }
+
+  $('#fPhoto').addEventListener('change', function (e) {
+    var f = e.target.files && e.target.files[0];
+    if (!f) return;
+    showError('');
+    var fr = new FileReader();
+    fr.onerror = function () { showError('That photo could not be read. Try a JPG or PNG.'); };
+    fr.onload = function () {
+      var img = new Image();
+      img.onerror = function () { showError('That photo could not be read. Try a JPG or PNG.'); };
+      img.onload = function () { edUse(img, true); };
+      img.src = fr.result;
+    };
+    fr.readAsDataURL(f);
+  });
+  $('#clearPhoto').addEventListener('click', function () {
+    ed.img = null; ed.dirty = false; editingPhoto = '';
+    $('#fPhoto').value = '';
+    $('#photoEditor').hidden = true;
+  });
+  $('#photoZoom').addEventListener('input', function (e) {
+    ed.zoom = parseFloat(e.target.value) || 1; ed.dirty = true; edRender();
+  });
+  $('#photoRotate').addEventListener('click', function () {
+    if (!ed.img) return;
+    ed.rot = (ed.rot + 1) % 4; ed.dirty = true; edRender();
+  });
+  (function () {
+    var cv = $('#photoCanvas');
+    function end() { ed.drag = null; cv.style.cursor = 'grab'; }
+    cv.addEventListener('pointerdown', function (e) {
+      if (!ed.img) return;
+      ed.drag = { x: e.clientX, y: e.clientY };
+      try { cv.setPointerCapture(e.pointerId); } catch (x) {}
+      cv.style.cursor = 'grabbing';
+    });
+    cv.addEventListener('pointermove', function (e) {
+      if (!ed.drag) return;
+      var r = cv.getBoundingClientRect();
+      ed.px += (e.clientX - ed.drag.x) / r.width;
+      ed.py += (e.clientY - ed.drag.y) / r.height;
+      ed.drag = { x: e.clientX, y: e.clientY };
+      ed.dirty = true; edRender();
+    });
+    cv.addEventListener('pointerup', end);
+    cv.addEventListener('pointercancel', end);
+    cv.addEventListener('keydown', function (e) {
+      var k = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
+      if (!k || !ed.img) return;
+      e.preventDefault();
+      ed.px += k[0] * 0.02; ed.py += k[1] * 0.02; ed.dirty = true; edRender();
+    });
+  })();
+
+  $('#form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    if (!db) return;
+    var name = clean($('#fName').value);
+    var school = $('#fSchool').value;
+    var ageRaw = $('#fAge').value;
+    var age = parseInt(ageRaw, 10);
+    var ageOk = age >= 12 && age <= 19;
+    var areas = parseAreas($('#fAreas').value);
+    if (!name) return showError('Add your first and last name.');
+    if (!school || !schoolName(school)) return showError('Choose your school. If it is not listed, ask the page owner to add it.');
+    var cur = rows.filter(function (x) { return x.id === editingId; })[0];
+    var ageOptional = !!cur && typeof cur.age !== 'number' && !!clean(cur.school);
+    if (!ageOk && !(ageOptional && !ageRaw)) return showError('Enter an age between 12 and 19.');
+    if (!areas.length) return showError('Add at least one place you will babysit.');
+    var photo = currentPhoto();
+    var data = {
+      name: name, school: school, age: ageOk ? age : null,
+      gradYear: clean($('#fGrad').value).slice(0, 4),
+      areas: areas,
+      ages: clean($('#fAges').value).slice(0, 60),
+      rate: clean($('#fRate').value).slice(0, 40),
+      drives: $('#fDrives').checked,
+      drivesKids: $('#fDrivesKids').checked,
+      camp: $('#fCamp').checked,
+      credentials: clean($('#fCreds').value).slice(0, 160),
+      skills: clean($('#fSkills').value).slice(0, 160),
+      contact: clean($('#fContact').value).slice(0, 80),
+      email: clean($('#fEmail').value).slice(0, 80),
+      phone: clean($('#fPhone').value).slice(0, 30),
+      instagram: clean($('#fInsta').value).replace(/^@+/, '').replace(/^https?:\/\/(www\.)?instagram\.com\//i, '').replace(/[\/?].*$/, '').slice(0, 40),
+      photo: photo, updatedAt: Date.now()
+    };
+    var btn = $('#saveBtn');
+    btn.disabled = true; btn.textContent = 'Saving...';
+    db.collection('sitters').doc(editingId).set(data).then(function () {
+      closeForm();
+    }).catch(function (err) {
+      var code = err && err.code;
+      showError(code === '42501'
+        ? 'You are not allowed to change this profile.'
+        : 'Your profile could not be saved. Check your connection and try again.');
+    }).then(function () { btn.disabled = false; btn.textContent = 'Save profile'; });
+  });
+
+  var confirmFn = null;
+  function askConfirm(title, text, okLabel, fn) {
+    confirmFn = fn;
+    $('#confirmTitle').textContent = title;
+    $('#confirmText').textContent = text;
+    $('#confirmOk').textContent = okLabel;
+    $('#confirmError').hidden = true;
+    $('#confirmOverlay').hidden = false;
+    $('#confirmCancel').focus();
+  }
+  function removeRow(r) {
+    askConfirm('Confirm removal', 'Remove ' + (clean(r.name) || 'this sitter') + '? This deletes the profile for good.', 'Confirm', function () {
+      if (!db || !r.id) return Promise.resolve();
+      return db.collection('sitters').doc(r.id).delete();
+    });
+  }
+  function closeConfirm() { $('#confirmOverlay').hidden = true; confirmFn = null; }
+  $('#confirmCancel').addEventListener('click', closeConfirm);
+  $('#confirmOverlay').addEventListener('click', function (e) { if (e.target === $('#confirmOverlay')) closeConfirm(); });
+  $('#confirmOk').addEventListener('click', function () {
+    var fn = confirmFn, btn = $('#confirmOk');
+    if (!fn) return;
+    btn.disabled = true;
+    Promise.resolve().then(fn).then(closeConfirm).catch(function () {
+      var e = $('#confirmError');
+      e.hidden = false; e.textContent = 'That could not be done. Try again.';
+    }).then(function () { btn.disabled = false; });
+  });
+
+  $('#joinBtn').addEventListener('click', function () { openForm(null); });
+  $('#heroJoin').addEventListener('click', function () { openForm(null); });
+  $('#ctaJoin').addEventListener('click', function () { openForm(null); });
+  $('#findForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var v = $('#findSchool').value;
+    if (v) location.hash = '#school-' + v;
+  });
+  $('#cancelBtn').addEventListener('click', closeForm);
+  $('#overlay').addEventListener('click', function (e) { if (e.target === $('#overlay')) closeForm(); });
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape') return;
+    if (!$('#confirmOverlay').hidden) closeConfirm();
+    else if (!$('#overlay').hidden) closeForm();
+  });
+  $('#search').addEventListener('input', function (e) { query = clean(e.target.value); render(); });
+  $('#schoolSelect').addEventListener('change', function (e) {
+    location.hash = e.target.value === 'all' ? '#sitters' : '#school-' + e.target.value;
+  });
+  window.addEventListener('hashchange', route);
+
+  /* A sitter gets a starter profile automatically; they finish it on My profile. */
+  function ensureStub() {
+    if (stubTried || !db || !uid || isOwner || userRole !== 'sitter') return;
+    if (rows.some(isMine)) return;
+    stubTried = true;
+    var data = { name: (userName || 'New sitter').slice(0, 60), school: '', age: null, gradYear: '', areas: [], email: userEmail, photo: '' };
+    function put() { return db.collection('sitters').doc(uid).set(data); }
+    put().catch(function () {
+      return sb.auth.refreshSession().then(put);
+    }).catch(function () {});
+  }
+
+  /* ---------- Supabase data layer ---------- */
+  var CFG = window.SAINTS_CONFIG || {};
+  function newId() { return 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
+  function nn(v) { return v === undefined ? null : v; }
+  var TABLES = {
+    sitters: {
+      table: 'sitters',
+      from: function (r) { return { name: r.name, school: r.school, age: r.age, gradYear: r.grad_year, areas: r.areas || [], ages: r.ages, rate: r.rate,
+        drives: r.drives, drivesKids: r.drives_kids, camp: r.camp, credentials: r.credentials, skills: r.skills, contact: r.contact,
+        email: r.email, phone: r.phone, instagram: r.instagram, photo: r.photo, userId: r.user_id }; },
+      to: function (id, d) {
+        var o = { id: id, name: d.name, school: d.school, age: nn(d.age), grad_year: d.gradYear || '', areas: d.areas || [], ages: d.ages || '', rate: d.rate || '',
+          drives: !!d.drives, drives_kids: !!d.drivesKids, camp: !!d.camp, credentials: d.credentials || '', skills: d.skills || '', contact: d.contact || '',
+          email: d.email || '', phone: d.phone || '', instagram: d.instagram || '', photo: d.photo || '', updated_at: new Date().toISOString() };
+        if (id === uid) o.user_id = uid;
+        return o;
+      }
+    },
+    schools: {
+      table: 'schools',
+      from: function (r) { return { name: r.name, order: typeof r.sort_order === 'number' ? r.sort_order : 1000 }; },
+      to: function (id, d) { return { id: id, name: d.name }; }
+    },
+    schoolRequests: {
+      table: 'school_requests',
+      from: function (r) { return { name: r.name }; },
+      to: function (id, d) { return { id: id, name: d.name, user_id: uid }; }
+    }
+  };
+  function makeDb(client) {
+    var listeners = {};
+    function fetchAll(name) {
+      var t = TABLES[name];
+      return client.from(t.table).select('*').then(function (res) {
+        if (res.error) throw res.error;
+        return { docs: res.data.map(function (r) { return { id: r.id, data: function () { return t.from(r); } }; }) };
+      });
+    }
+    function refresh(name) {
+      (listeners[name] || []).forEach(function (l) {
+        fetchAll(name).then(l.ok).catch(l.fail);
+      });
+    }
+    return {
+      collection: function (name) {
+        var t = TABLES[name];
+        return {
+          doc: function (id) {
+            id = id || newId();
+            return {
+              id: id,
+              set: function (d) {
+                var row = t.to(id, d), body = Object.assign({}, row);
+                delete body.id;
+                return client.from(t.table).update(body).eq('id', id).select('id').then(function (res) {
+                  if (res.error) throw res.error;
+                  if (res.data && res.data.length) return;
+                  return client.from(t.table).insert(row).then(function (r2) { if (r2.error) throw r2.error; });
+                }).then(function () { refresh(name); });
+              },
+              delete: function () {
+                return client.from(t.table).delete().eq('id', id).then(function (res) { if (res.error) throw res.error; refresh(name); });
+              }
+            };
+          },
+          onSnapshot: function (ok, fail) {
+            (listeners[name] = listeners[name] || []).push({ ok: ok, fail: fail || function () {} });
+            fetchAll(name).then(ok).catch(fail || function () {});
+            client.channel('sc-' + name).on('postgres_changes', { event: '*', schema: 'public', table: t.table }, function () { refresh(name); }).subscribe();
+          }
+        };
+      }
+    };
+  }
+
+  /* ---------- sign in / out ---------- */
+  function siMsg(text, bad) {
+    var m = $('#siMsg');
+    m.hidden = !text; m.textContent = text || '';
+    m.style.color = bad ? 'var(--danger)' : 'var(--muted)';
+  }
+  function here() { return location.origin + location.pathname; }
+  $('#siGoogle').addEventListener('click', function () {
+    if (!sb) return siMsg('Login is not set up yet. See the README.', true);
+    sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: here() } }).then(function (r) { if (r.error) siMsg(r.error.message, true); });
+  });
+  $('#siForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    if (!sb) return siMsg('Login is not set up yet. See the README.', true);
+    var email = clean($('#siEmail').value), pass = $('#siPass').value;
+    if (!email || pass.length < 6) return siMsg('Enter your email and a password of at least 6 characters.', true);
+    var btn = $('#siSubmit'); btn.disabled = true; siMsg('');
+    var up = authMode === 'signup';
+    var p = up ? sb.auth.signUp({ email: email, password: pass, options: { emailRedirectTo: here() } }) : sb.auth.signInWithPassword({ email: email, password: pass });
+    p.then(function (r) {
+      if (r.error) return siMsg(r.error.message, true);
+      if (up && !r.data.session) siMsg('Check your email for a link to confirm your account, then log in.');
+      else { location.hash = '#home'; location.reload(); }
+    }).catch(function () { siMsg('That did not work. Try again.', true); }).then(function () { btn.disabled = false; });
+  });
+  $('#siForgot').addEventListener('click', function (e) {
+    e.preventDefault();
+    if (!sb) return;
+    var email = clean($('#siEmail').value);
+    if (!email) return siMsg('Type your email above first, then press "Forgot your password?".', true);
+    sb.auth.resetPasswordForEmail(email, { redirectTo: here() }).then(function (r) {
+      siMsg(r.error ? r.error.message : 'If that email has an account, a reset link is on its way.', !!r.error);
+    });
+  });
+  function logOut() {
+    if (!sb) return;
+    sb.auth.signOut().then(function () { location.hash = '#home'; location.reload(); });
+  }
+  $('#siOut').addEventListener('click', logOut);
+  $('#logOutBtn').addEventListener('click', logOut);
+
+  /* ---------- boot ---------- */
+  route();
+  var configured = CFG.url && CFG.anonKey && CFG.url.indexOf('YOUR-PROJECT') === -1 && window.supabase;
+  if (!configured) {
+    $('#status').hidden = false;
+    $('#status').textContent = 'Saints Care is not connected to Supabase yet. Open config.js and add your project URL and anon key.';
+    render();
+    return;
+  }
+  sb = window.supabase.createClient(CFG.url, CFG.anonKey, { auth: { flowType: 'pkce' } });
+  sb.auth.getSession().then(function (res) {
+    var session = res.data && res.data.session;
+    if (!session) {
+      var pub = makeDb(sb);
+      pub.collection('schools').onSnapshot(function (snap) {
+        schools = snap.docs.map(function (d) { var o = d.data() || {}; return { id: d.id, name: clean(o.name) || d.id, order: typeof o.order === 'number' ? o.order : 1000 }; })
+          .sort(function (a, b) { return a.order - b.order || a.name.localeCompare(b.name); });
+        schLoaded = true; render();
+      }, function () { schLoaded = true; render(); });
+      sb.rpc('public_stats').then(function (r) { if (r && r.data) { pubStats = r.data; render(); } });
+      render(); return null;
+    }
+    uid = session.user.id;
+    userRole = (session.user.user_metadata && session.user.user_metadata.role) || '';
+    userEmail = session.user.email || '';
+    var um = session.user.user_metadata || {};
+    userName = clean(um.full_name || um.name || '') || clean((userEmail.split('@')[0] || '').replace(/[._-]+/g, ' ').replace(/\b\w/g, function (c) { return c.toUpperCase(); }));
+    db = makeDb(sb);
+    return sb.from('admins').select('user_id').eq('user_id', uid).then(function (r) { isOwner = !!(r.data && r.data.length); });
+  }).then(function () {
+    if (!db) return;
+    loadTimer = setTimeout(function () {
+      if (!sitLoaded) { $('#status').hidden = false; $('#status').textContent = 'Still connecting. The list will appear as soon as it loads.'; }
+    }, 10000);
+    function fail(err) {
+      clearTimeout(loadTimer);
+      loadErr = (err && (err.message || err.code)) ? String(err.message || err.code) : 'unknown error';
+      try { console.error('Saints Care load error', err); } catch (x) {}
+      render();
+      $('#status').hidden = false;
+      $('#status').textContent = 'The list could not be loaded right now. Reload the page to try again.';
+    }
+    db.collection('schools').onSnapshot(function (snap) {
+      schools = snap.docs.map(function (d) { var o = d.data() || {}; return { id: d.id, name: clean(o.name) || d.id, order: typeof o.order === 'number' ? o.order : 1000 }; })
+        .sort(function (a, b) { return a.order - b.order || a.name.localeCompare(b.name); });
+      schLoaded = true; render();
+    }, fail);
+    db.collection('sitters').onSnapshot(function (snap) {
+      rows = snap.docs.map(function (d) { var o = Object.assign({}, d.data() || {}); o.id = d.id; return o; })
+        .filter(function (o) { return clean(o.school) || isMine(o); });
+      sitLoaded = true; clearTimeout(loadTimer); render();
+      ensureStub();
+    }, fail);
+    if (isOwner) {
+      db.collection('schoolRequests').onSnapshot(function (snap) {
+        requests = snap.docs.map(function (d) { var o = d.data() || {}; return { id: d.id, name: clean(o.name).slice(0, 60) }; })
+          .filter(function (r) { return r.name; });
+        render();
+      }, function () {});
+    }
+    render();
+  });
+})();
+</script>
+</body>
+</html>
