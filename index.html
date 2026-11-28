@@ -702,7 +702,7 @@ a.btn { text-decoration: none; display: inline-block; text-align: center; }
 <script>
 (function () {
   var $ = function (s) { return document.querySelector(s); };
-  var db = null, uid = null, isOwner = false, userEmail = '', userRole = '', sb = null;
+  var db = null, uid = null, isOwner = false, userEmail = '', userRole = '', userName = '', stubTried = false, autoOpened = false, sb = null;
   var rows = [], schools = [], requests = [], sitLoaded = false, schLoaded = false, pubStats = null;
   var activeSchool = 'all', activeArea = 'all', query = '', onlyDrives = false;
   var editingId = null, editingPhoto = '', pendingPhoto = null, clearedPhoto = false;
@@ -1467,7 +1467,15 @@ a.btn { text-decoration: none; display: inline-block; text-align: center; }
     rows.forEach(function (x) { if (!r && isMine(x)) r = x; });
     if (!r) {
       st.hidden = false;
-      st.textContent = 'You do not have a sitter profile yet. Ask the site owner to add one for you.';
+      st.textContent = userRole === 'client' && !isOwner
+        ? 'You are signed up as a client, so you do not have a sitter profile.'
+        : 'Welcome! You do not have a sitter profile yet. Create yours to appear in the sitter list and take bookings.';
+      if (userRole !== 'client' || isOwner) {
+        var mk = el('button', 'btn', 'Create my sitter profile');
+        mk.type = 'button';
+        mk.addEventListener('click', function () { openForm(null); });
+        box.appendChild(mk);
+      }
       if (typeof logOut === 'function') {
         var lo0 = el('button', 'btn ghost', 'Log out');
         lo0.type = 'button';
@@ -1486,6 +1494,18 @@ a.btn { text-decoration: none; display: inline-block; text-align: center; }
     who.appendChild(el('p', '', 'Only you see this page. Anything you change here shows on the page clients see, right away.'));
     head.appendChild(who);
     art.appendChild(head);
+    if (!clean(r.school) || !areasOf(r).length || typeof r.age !== 'number') {
+      var fin = el('div', 'notice');
+      fin.style.cssText = 'border:1px solid var(--line);background:var(--card,#fff);border-radius:14px;padding:16px;margin:16px 0';
+      fin.appendChild(el('strong', '', 'Finish setting up your sitter profile'));
+      fin.appendChild(el('p', '', 'Choose your school and grad year, add your age, whether you drive, and where you will babysit. You will show up in the sitter list once your school is set.'));
+      var fb = el('button', 'btn', 'Finish my profile');
+      fb.type = 'button';
+      fb.addEventListener('click', function () { openForm(r); });
+      fin.appendChild(fb);
+      art.appendChild(fin);
+      if (!autoOpened && $('#overlay').hidden) { autoOpened = true; setTimeout(function () { openForm(r); }, 300); }
+    }
 
     var acts = el('div', 'card-actions');
     var ed = el('button', 'btn', 'Edit my profile');
@@ -1713,7 +1733,7 @@ a.btn { text-decoration: none; display: inline-block; text-align: center; }
       empty.appendChild(el('h2', '', activeSchool === 'all' ? 'No sitters listed yet' : 'No sitters at ' + schoolName(activeSchool) + ' yet'));
       empty.appendChild(el('p', '', 'Check back soon. New sitters are added to the list over time.'));
       if (!join.hidden) {
-        var b = el('button', 'btn', isOwner ? 'Add a sitter' : 'Add me to the list');
+        var b = el('button', 'btn', isOwner ? 'Add a sitter' : 'Create my sitter profile');
         b.type = 'button';
         b.addEventListener('click', function () { openForm(null); });
         empty.appendChild(b);
@@ -1791,11 +1811,12 @@ a.btn { text-decoration: none; display: inline-block; text-align: center; }
 
     var sel = $('#fSchool');
     sel.textContent = '';
+    var ph = el('option', '', 'Choose your school'); ph.value = ''; sel.appendChild(ph);
     schools.forEach(function (s) { var o = el('option', '', s.name); o.value = s.id; sel.appendChild(o); });
-    var pick = r && r.school ? r.school : (activeSchool !== 'all' ? activeSchool : (schools[0] ? schools[0].id : ''));
-    if (pick) sel.value = pick;
+    var pick = r && r.school ? r.school : '';
+    sel.value = pick;
 
-    $('#dlgTitle').textContent = r ? 'Edit profile' : (isOwner ? 'Add a sitter' : 'Add me to the list');
+    $('#dlgTitle').textContent = r ? (clean(r.school) ? 'Edit profile' : 'Finish my profile') : (isOwner ? 'Add a sitter' : 'Create my sitter profile');
     $('#fName').value = r ? clean(r.name) : '';
     $('#fAge').value = r && typeof r.age === 'number' ? r.age : '';
     $('#fGrad').value = r ? clean(r.gradYear) : '';
@@ -1883,7 +1904,7 @@ a.btn { text-decoration: none; display: inline-block; text-align: center; }
     if (!name) return showError('Add your first and last name.');
     if (!school || !schoolName(school)) return showError('Choose your school. If it is not listed, ask the page owner to add it.');
     var cur = rows.filter(function (x) { return x.id === editingId; })[0];
-    var ageOptional = !!cur && typeof cur.age !== 'number';
+    var ageOptional = !!cur && typeof cur.age !== 'number' && !!clean(cur.school);
     if (!ageOk && !(ageOptional && !ageRaw)) return showError('Enter an age between 12 and 19.');
     if (!areas.length) return showError('Add at least one place you will babysit.');
     var photo = currentPhoto();
@@ -1965,6 +1986,18 @@ a.btn { text-decoration: none; display: inline-block; text-align: center; }
     location.hash = e.target.value === 'all' ? '#sitters' : '#school-' + e.target.value;
   });
   window.addEventListener('hashchange', route);
+
+  /* A sitter gets a starter profile automatically; they finish it on My profile. */
+  function ensureStub() {
+    if (stubTried || !db || !uid || isOwner || userRole !== 'sitter') return;
+    if (rows.some(isMine)) return;
+    stubTried = true;
+    var data = { name: (userName || 'New sitter').slice(0, 60), school: '', age: null, gradYear: '', areas: [], email: userEmail, photo: '' };
+    function put() { return db.collection('sitters').doc(uid).set(data); }
+    put().catch(function () {
+      return sb.auth.refreshSession().then(put);
+    }).catch(function () {});
+  }
 
   /* ---------- Supabase data layer ---------- */
   var CFG = window.SAINTS_CONFIG || {};
@@ -2107,6 +2140,8 @@ a.btn { text-decoration: none; display: inline-block; text-align: center; }
     uid = session.user.id;
     userRole = (session.user.user_metadata && session.user.user_metadata.role) || '';
     userEmail = session.user.email || '';
+    var um = session.user.user_metadata || {};
+    userName = clean(um.full_name || um.name || '') || clean((userEmail.split('@')[0] || '').replace(/[._-]+/g, ' ').replace(/\b\w/g, function (c) { return c.toUpperCase(); }));
     db = makeDb(sb);
     return sb.from('admins').select('user_id').eq('user_id', uid).then(function (r) { isOwner = !!(r.data && r.data.length); });
   }).then(function () {
@@ -2125,8 +2160,10 @@ a.btn { text-decoration: none; display: inline-block; text-align: center; }
       schLoaded = true; render();
     }, fail);
     db.collection('sitters').onSnapshot(function (snap) {
-      rows = snap.docs.map(function (d) { var o = Object.assign({}, d.data() || {}); o.id = d.id; return o; });
+      rows = snap.docs.map(function (d) { var o = Object.assign({}, d.data() || {}); o.id = d.id; return o; })
+        .filter(function (o) { return clean(o.school) || isMine(o); });
       sitLoaded = true; clearTimeout(loadTimer); render();
+      ensureStub();
     }, fail);
     if (isOwner) {
       db.collection('schoolRequests').onSnapshot(function (snap) {
