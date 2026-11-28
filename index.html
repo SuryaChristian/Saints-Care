@@ -702,7 +702,7 @@ a.btn { text-decoration: none; display: inline-block; text-align: center; }
 <script>
 (function () {
   var $ = function (s) { return document.querySelector(s); };
-  var db = null, uid = null, isOwner = false, userEmail = '', userRole = '', userName = '', stubTried = false, autoOpened = false, sb = null;
+  var db = null, uid = null, isOwner = false, userEmail = '', userRole = '', userName = '', stubTried = false, autoOpened = false, loadErr = '', sb = null;
   var rows = [], schools = [], requests = [], sitLoaded = false, schLoaded = false, pubStats = null;
   var activeSchool = 'all', activeArea = 'all', query = '', onlyDrives = false;
   var editingId = null, editingPhoto = '', pendingPhoto = null, clearedPhoto = false;
@@ -1462,7 +1462,7 @@ a.btn { text-decoration: none; display: inline-block; text-align: center; }
     st.hidden = true;
     if (!onMePage) return;
     if (!db) { st.hidden = false; st.textContent = 'Log in to manage your profile.'; return; }
-    if (!sitLoaded) { st.hidden = false; st.textContent = 'Loading your profile...'; return; }
+    if (!sitLoaded) { st.hidden = false; st.textContent = loadErr ? 'Could not load your profile (' + loadErr + '). Reload the page to try again.' : 'Loading your profile...'; return; }
     var r = null;
     rows.forEach(function (x) { if (!r && isMine(x)) r = x; });
     if (!r) {
@@ -1564,7 +1564,7 @@ a.btn { text-decoration: none; display: inline-block; text-align: center; }
     back.textContent = '\u2190 ' + (sn ? 'Back to ' + sn : 'All schools');
     back.parentNode.hidden = !!(r && isMine(r));
     if (!db) { st.hidden = false; st.textContent = 'Log in to see this profile.'; return; }
-    if (!sitLoaded) { st.hidden = false; st.textContent = 'Loading profile...'; return; }
+    if (!sitLoaded) { st.hidden = false; st.textContent = loadErr ? 'Could not load this profile (' + loadErr + '). Reload the page to try again.' : 'Loading profile...'; return; }
     if (!r) {
       st.hidden = false;
       st.textContent = activeSitter === 'none' ? 'You do not have a profile on the list yet.' : 'That profile could not be found. It may have been removed.';
@@ -2149,8 +2149,11 @@ a.btn { text-decoration: none; display: inline-block; text-align: center; }
     loadTimer = setTimeout(function () {
       if (!sitLoaded) { $('#status').hidden = false; $('#status').textContent = 'Still connecting. The list will appear as soon as it loads.'; }
     }, 10000);
-    function fail() {
+    function fail(err) {
       clearTimeout(loadTimer);
+      loadErr = (err && (err.message || err.code)) ? String(err.message || err.code) : 'unknown error';
+      try { console.error('Saints Care load error', err); } catch (x) {}
+      render();
       $('#status').hidden = false;
       $('#status').textContent = 'The list could not be loaded right now. Reload the page to try again.';
     }
